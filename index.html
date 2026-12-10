@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>TOEIC Part 4 (Q71–100) • Luyện Nghe & Giải Thích</title>
+  <meta name="theme-color" content="#0b1120" />
+  <title>TOEIC Part 4 • Điều Hướng Nhanh 4 Video (Q71–100)</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -17,22 +17,10 @@
       --text: #f1f5f9;
       --text-muted: #94a3b8;
       --primary: #3b82f6;
-      --primary-strong: #2563eb;
       --success: #10b981;
-      --success-bg: rgba(16, 185, 129, 0.14);
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.14);
+      --success-bg: rgba(16, 185, 129, 0.16);
       --warn: #f59e0b;
       --warn-bg: rgba(245, 158, 11, 0.14);
-
-      /* 3 màu gạch chân tương ứng 3 câu trong cụm */
-      --q1-color: #38bdf8;
-      --q1-bg: rgba(56, 189, 248, 0.16);
-      --q2-color: #fbbf24;
-      --q2-bg: rgba(251, 191, 36, 0.16);
-      --q3-color: #e879f9;
-      --q3-bg: rgba(232, 121, 249, 0.16);
-
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --radius: 14px;
@@ -55,8 +43,11 @@
       overscroll-behavior-y: contain;
     }
 
-    button {
+    button, input {
       font-family: inherit;
+    }
+
+    button {
       cursor: pointer;
       border: none;
       background: none;
@@ -68,7 +59,7 @@
       transform: scale(0.98);
     }
 
-    /* ===== STICKY TOP HEADER + PLAYER ===== */
+    /* ===== STICKY SHELL ===== */
     .sticky-shell {
       position: sticky;
       top: 0;
@@ -78,6 +69,11 @@
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding-top: var(--safe-top);
+    }
+
+    .shell-inner {
+      max-width: 720px;
+      margin: 0 auto;
     }
 
     .topbar {
@@ -102,7 +98,6 @@
       font-size: 12px;
       padding: 4px 8px;
       border-radius: 8px;
-      letter-spacing: 0.3px;
       flex-shrink: 0;
     }
 
@@ -119,17 +114,6 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
-    }
-
-    .score-pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #93c5fd;
-      white-space: nowrap;
     }
 
     .btn-pill {
@@ -153,34 +137,37 @@
       color: #fcd34d;
     }
 
-    /* Video Wrapper */
-    .video-box {
+    /* Video Tabs */
+    .video-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 0 12px 8px;
-      transition: all 0.2s ease;
+      scrollbar-width: none;
     }
 
-    .video-box.collapsed {
+    .video-tabs::-webkit-scrollbar {
       display: none;
     }
 
-    .video-aspect {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 220px;
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
+    .vtab-btn {
+      flex: 0 0 auto;
+      min-height: 32px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      margin: 0 auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
     }
 
-    .video-aspect iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
+    .vtab-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--primary);
+      color: #bfdbfe;
     }
 
     .file-warning {
@@ -199,9 +186,36 @@
       display: block;
     }
 
+    /* Video Wrapper */
+    .video-box {
+      padding: 0 12px 8px;
+    }
+
+    .video-box.collapsed {
+      display: none;
+    }
+
+    .video-aspect {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .video-aspect iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
     /* Player Controls */
     .player-controls {
-      padding: 0 12px 8px;
+      padding: 0 12px 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -214,7 +228,7 @@
     }
 
     .mode-btn {
-      min-height: 38px;
+      min-height: 40px;
       padding: 5px 6px;
       border-radius: 10px;
       background: var(--surface-2);
@@ -231,7 +245,7 @@
     }
 
     .mode-btn span.sub-time {
-      font-size: 10px;
+      font-size: 10.5px;
       color: var(--text-muted);
       font-weight: 500;
       margin-top: 2px;
@@ -250,8 +264,8 @@
     }
 
     .ctrl-btn {
-      min-height: 36px;
-      padding: 6px 10px;
+      min-height: 38px;
+      padding: 6px 8px;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -262,13 +276,14 @@
       justify-content: center;
       gap: 4px;
       flex: 1;
+      white-space: nowrap;
     }
 
     .ctrl-btn.play-btn {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
-      flex: 1.3;
+      flex: 1.4;
     }
 
     .ctrl-btn.pip-link {
@@ -276,98 +291,18 @@
       color: #fda4af;
       background: rgba(244, 63, 94, 0.14);
       border-color: rgba(244, 63, 94, 0.35);
-      flex: 1.4;
+      flex: 1.3;
       font-size: 12px;
-    }
-
-    /* Cluster Horizontal Nav */
-    .cluster-nav {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scroll-snap-type: x proximity;
-      padding: 4px 12px 10px;
-      scrollbar-width: none;
-    }
-
-    .cluster-nav::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cluster-chip {
-      scroll-snap-align: center;
-      flex: 0 0 auto;
-      min-height: 34px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .cluster-chip.done {
-      background: var(--success-bg);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-    }
-
-    .cluster-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
     }
 
     /* ===== MAIN CONTENT ===== */
     .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 12px 12px calc(32px + var(--safe-bottom));
+      padding: 12px 12px calc(36px + var(--safe-bottom));
     }
 
-    .cluster-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding: 12px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-
-    .cluster-header h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .cluster-topic {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .reset-cluster-btn {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    /* Question Card */
-    .q-card {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -375,235 +310,184 @@
       margin-bottom: 12px;
     }
 
-    .q-head {
+    .card-head {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
     }
 
-    .q-badge {
-      flex-shrink: 0;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 7px;
-      margin-top: 1px;
-    }
-
-    .q-badge.c1 { background: var(--q1-bg); color: var(--q1-color); border: 1px solid rgba(56, 189, 248, 0.4); }
-    .q-badge.c2 { background: var(--q2-bg); color: var(--q2-color); border: 1px solid rgba(251, 191, 36, 0.4); }
-    .q-badge.c3 { background: var(--q3-bg); color: var(--q3-color); border: 1px solid rgba(232, 121, 249, 0.4); }
-
-    .q-text {
+    .card-title {
+      margin: 0;
       font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
+      font-weight: 700;
     }
 
-    .options-list {
-      display: flex;
-      flex-direction: column;
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 10 Cluster Grid */
+    .cluster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
-    .opt-btn {
-      width: 100%;
-      min-height: 44px;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 11px;
-      background: var(--surface-2);
-      border: 1.5px solid transparent;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 14px;
-      line-height: 1.4;
-      transition: background 0.15s, border-color 0.15s;
+    @media (min-width: 520px) {
+      .cluster-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
     }
 
-    .opt-key {
-      flex-shrink: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--surface-3);
+    .cluster-tile {
+      min-height: 54px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .cluster-tile .c-range {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .cluster-tile .c-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .cluster-tile.done {
+      background: var(--success-bg);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .cluster-tile.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+    }
+
+    /* Active Cluster Action Bar */
+    .active-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .action-btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      gap: 6px;
+    }
+
+    .action-btn.done-btn {
+      background: var(--success-bg);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .action-btn.primary-btn {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Fine-tune timestamps */
+    .tune-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
       font-size: 12.5px;
       color: var(--text-muted);
     }
 
-    .opt-btn.selected {
-      background: rgba(59, 130, 246, 0.18);
-      border-color: var(--primary);
+    .mini-btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: #93c5fd;
+      white-space: nowrap;
     }
 
-    .opt-btn.selected .opt-key {
-      background: var(--primary);
-      color: #fff;
+    /* Add custom video */
+    .custom-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
     }
 
-    .opt-btn.correct {
-      background: var(--success-bg);
-      border-color: var(--success);
-      color: #d1fae5;
+    .custom-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
     }
 
-    .opt-btn.correct .opt-key {
-      background: var(--success);
-      color: #052e16;
+    .custom-input::placeholder {
+      color: var(--text-muted);
+      font-size: 13px;
     }
 
-    .opt-btn.wrong {
-      background: var(--danger-bg);
-      border-color: var(--danger);
-      color: #fee2e2;
-    }
-
-    .opt-btn.wrong .opt-key {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .q-explain {
-      margin-top: 10px;
+    .note-box {
+      width: 100%;
+      min-height: 70px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.7);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      font-size: 13px;
-      color: #cbd5e1;
-      display: none;
-    }
-
-    .q-explain.show {
-      display: block;
-    }
-
-    .q-explain strong {
-      color: #fcd34d;
-    }
-
-    /* Primary CTA */
-    .cta-btn {
-      width: 100%;
-      min-height: 48px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: #fff;
+      color: var(--text);
+      font-family: inherit;
       font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
-      margin-top: 6px;
+      resize: vertical;
+      outline: none;
     }
 
-    .cta-btn.next-btn {
-      background: linear-gradient(135deg, #10b981, #059669);
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
-      margin-top: 12px;
-    }
-
-    /* Transcript & Translation Box */
-    .review-box {
-      display: none;
-      margin-top: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-
-    .review-box.show {
-      display: block;
-    }
-
-    .review-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .legend-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .legend-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
-    .legend-tag.c1 { background: var(--q1-bg); color: var(--q1-color); }
-    .legend-tag.c2 { background: var(--q2-bg); color: var(--q2-color); }
-    .legend-tag.c3 { background: var(--q3-bg); color: var(--q3-color); }
-
-    .transcript-en {
-      font-size: 14.5px;
-      line-height: 1.7;
-      color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.6);
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
-    mark.hl-1 {
-      background: var(--q1-bg);
-      color: #e0f2fe;
-      border-bottom: 2px solid var(--q1-color);
-      padding: 1px 3px;
-      border-radius: 4px;
-    }
-
-    mark.hl-2 {
-      background: var(--q2-bg);
-      color: #fef3c7;
-      border-bottom: 2px solid var(--q2-color);
-      padding: 1px 3px;
-      border-radius: 4px;
-    }
-
-    mark.hl-3 {
-      background: var(--q3-bg);
-      color: #fae8ff;
-      border-bottom: 2px solid var(--q3-color);
-      padding: 1px 3px;
-      border-radius: 4px;
-    }
-
-    .transcript-vi {
-      font-size: 14px;
-      line-height: 1.65;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.45);
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    /* Footer / Progress Reset */
     .footer-tools {
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      margin-top: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -710,94 +594,113 @@
 <body>
   <!-- STICKY HEADER & YOUTUBE PLAYER -->
   <header class="sticky-shell">
-    <div class="topbar">
-      <div class="brand">
-        <span class="brand-badge">P4</span>
-        <span class="brand-title">TOEIC Q71–100</span>
+    <div class="shell-inner">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-badge">P4</span>
+          <span class="brand-title">Điều Hướng Nghe TOEIC</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-pill tip-btn" id="openTipsBtn" type="button">💡 Mẹo P4</button>
+          <button class="btn-pill" id="toggleVideoBtn" type="button">Thu gọn</button>
+        </div>
       </div>
-      <div class="topbar-actions">
-        <span class="score-pill" id="scorePill">Điểm: 0/30</span>
-        <button class="btn-pill tip-btn" id="openTipsBtn" type="button">💡 Mẹo P4</button>
-        <button class="btn-pill" id="toggleVideoBtn" type="button">Thu gọn</button>
+
+      <div class="video-tabs" id="videoTabs" aria-label="Chọn video luyện nghe"></div>
+
+      <div class="file-warning" id="fileWarning">
+        ⚠️ Đang mở dạng <code>file://</code>. Nếu YouTube báo lỗi 153/513 trên iPhone, hãy mở bằng link GitHub Pages hoặc bấm <strong>📺 YouTube PiP</strong>.
+      </div>
+
+      <div class="video-box" id="videoBox">
+        <div class="video-aspect">
+          <iframe
+            id="ytPlayer"
+            title="TOEIC Part 4 Player"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+            playsinline>
+          </iframe>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="mode-row">
+          <button class="mode-btn active" id="btnModeListen" type="button">
+            <span>🎧 Nghe thi thử</span>
+            <span class="sub-time" id="lblListenTime">00:33</span>
+          </button>
+          <button class="mode-btn" id="btnModeUnderline" type="button">
+            <span>🖍️ Gạch chân đáp án</span>
+            <span class="sub-time" id="lblUnderlineTime">16:30</span>
+          </button>
+          <button class="mode-btn" id="btnModeTranslate" type="button">
+            <span>🇻🇳 Dịch song ngữ</span>
+            <span class="sub-time" id="lblTranslateTime">32:13</span>
+          </button>
+        </div>
+
+        <div class="transport-row">
+          <button class="ctrl-btn" id="btnBack10" type="button">⏪ -10s</button>
+          <button class="ctrl-btn" id="btnBack5" type="button">-5s</button>
+          <button class="ctrl-btn play-btn" id="btnPlayPause" type="button">▶️ Phát / Dừng</button>
+          <button class="ctrl-btn" id="btnFwd5" type="button">+5s</button>
+          <a class="ctrl-btn pip-link" id="btnOpenPiP" href="https://youtu.be/EW4wYwPkpwY?t=33" target="_blank" rel="noopener">📺 PiP</a>
+        </div>
       </div>
     </div>
-
-    <div class="file-warning" id="fileWarning">
-      ⚠️ Bạn đang mở file trực tiếp (<code>file://</code>). Safari iOS có thể chặn phát YouTube nhúng (lỗi 153/513) do thiếu <code>origin</code>. Hãy dùng nút <strong>📺 Mở YouTube PiP</strong> bên dưới hoặc đẩy file lên <strong>GitHub Pages</strong> (<code>winhoang2908.github.io</code>) để nghe mượt không gián đoạn.
-    </div>
-
-    <div class="video-box" id="videoBox">
-      <div class="video-aspect">
-        <iframe
-          id="ytPlayer"
-          title="TOEIC Part 4 Practice"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen
-          playsinline>
-        </iframe>
-      </div>
-    </div>
-
-    <div class="player-controls">
-      <div class="mode-row">
-        <button class="mode-btn active" id="btnModeListen" type="button">
-          <span>🎧 Nghe thi thử</span>
-          <span class="sub-time" id="lblListenTime">00:33</span>
-        </button>
-        <button class="mode-btn" id="btnModeUnderline" type="button">
-          <span>🖍️ Gạch chân đáp án</span>
-          <span class="sub-time" id="lblUnderlineTime">16:30</span>
-        </button>
-        <button class="mode-btn" id="btnModeTranslate" type="button">
-          <span>🇻🇳 Dịch song ngữ</span>
-          <span class="sub-time" id="lblTranslateTime">32:13</span>
-        </button>
-      </div>
-
-      <div class="transport-row">
-        <button class="ctrl-btn" id="btnBack5" type="button">⏪ -5s</button>
-        <button class="ctrl-btn play-btn" id="btnPlayPause" type="button">▶️ Phát / Dừng</button>
-        <button class="ctrl-btn" id="btnFwd5" type="button">+5s ⏩</button>
-        <a class="ctrl-btn pip-link" id="btnOpenPiP" href="https://youtu.be/EW4wYwPkpwY?t=33" target="_blank" rel="noopener">📺 YouTube PiP</a>
-      </div>
-    </div>
-
-    <nav class="cluster-nav" id="clusterNav" aria-label="Chọn cụm câu hỏi"></nav>
   </header>
 
-  <!-- MAIN WORKSPACE -->
+  <!-- MAIN NAVIGATION WORKSPACE -->
   <main class="container">
-    <section class="cluster-header">
-      <div>
-        <h1 id="clusterTitle">Cụm 1: Câu 71–73</h1>
-        <div class="cluster-topic" id="clusterTopic">Chủ đề: Tin nhắn thoại (Telephone Message)</div>
+    <!-- 10 Cluster Quick-Jump -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" id="currentVideoTitle">EP 7 • EW4wYwPkpwY</h2>
+          <div class="card-sub" id="progressSummary">Đã nghe: 0/10 cụm • Bấm cụm để nhảy tới đúng đoạn</div>
+        </div>
       </div>
-      <button class="reset-cluster-btn" id="resetClusterBtn" type="button">↺ Làm lại cụm</button>
+
+      <div class="cluster-grid" id="clusterGrid"></div>
+
+      <div class="action-row">
+        <button class="action-btn done-btn" id="toggleDoneBtn" type="button">✓ Đánh dấu đã nghe cụm này</button>
+        <button class="action-btn primary-btn" id="nextClusterBtn" type="button">Cụm tiếp theo →</button>
+      </div>
+
+      <div class="tune-row">
+        <span>Mốc cụm <strong id="activeClusterLabel">71–73</strong> (chế độ <strong id="activeModeLabel">Nghe thi thử</strong>): <strong id="activeSecLabel">00:33</strong></span>
+        <button class="mini-btn" id="saveCurrentTimeBtn" type="button">📌 Lưu giây đang phát làm mốc</button>
+      </div>
     </section>
 
-    <div id="questionsMount"></div>
-
-    <button class="cta-btn" id="gradeBtn" type="button">✅ Chấm điểm &amp; Xem giải thích cụm này</button>
-
-    <section class="review-box" id="reviewBox">
-      <div class="review-title">
-        <span>📝 Transcript tiếng Anh (Gạch chân 3 màu)</span>
-        <div class="legend-row" id="legendRow"></div>
+    <!-- Quick Note -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">📝 Ghi chú từ vựng / bẫy (tự lưu)</h2>
       </div>
-      <div class="transcript-en" id="transcriptEn"></div>
+      <textarea class="note-box" id="noteBox" placeholder="Ghi nhanh từ khóa Paraphrase hoặc câu hay sai cho cụm này..."></textarea>
+    </section>
 
-      <div class="review-title">
-        <span>🇻🇳 Bản dịch tiếng Việt</span>
+    <!-- Add Custom YouTube Video -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">➕ Thêm video YouTube khác</h2>
+          <div class="card-sub">Dán link YouTube (youtu.be hoặc youtube.com/watch?v=...) để thêm tab mới</div>
+        </div>
       </div>
-      <div class="transcript-vi" id="transcriptVi"></div>
-
-      <button class="cta-btn next-btn" id="nextClusterBtn" type="button">Sang cụm tiếp theo →</button>
+      <div class="custom-row">
+        <input class="custom-input" id="customUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+        <button class="action-btn primary-btn" id="addVideoBtn" type="button" style="flex:0 0 auto;">Thêm</button>
+      </div>
     </section>
 
     <div class="footer-tools">
-      <span id="saveStatus">💾 Tự động lưu vào trình duyệt</span>
-      <button class="danger-link" id="resetAllBtn" type="button">Xóa toàn bộ tiến độ</button>
+      <span>💾 Tự động lưu vị trí &amp; mốc giây vào trình duyệt</span>
+      <button class="danger-link" id="resetAllBtn" type="button">Đặt lại dữ liệu</button>
     </div>
   </main>
 
@@ -812,36 +715,34 @@
       <div class="tip-item">
         <h3>1. Quy tắc 30 giây quét Keyword</h3>
         <ul>
-          <li>Tận dụng tối đa thời gian đọc đề mẫu &amp; khoảng nghỉ giữa các đoạn để đọc trước <strong>3 câu hỏi</strong> của cụm tiếp theo.</li>
-          <li>Gạch chân tinh thần <strong>Từ để hỏi (Wh-word)</strong>, <strong>Chủ ngữ</strong> (người nói / người nghe / công ty) và <strong>Động từ chính</strong>.</li>
-          <li>Khi băng bắt đầu chạy, mắt nhìn theo thứ tự câu 1 → 2 → 3 vì 90% thông tin xuất hiện tuần tự trong bài nói.</li>
+          <li>Tận dụng thời gian đọc đề mẫu &amp; khoảng nghỉ để đọc trước <strong>3 câu hỏi</strong> của cụm tiếp theo.</li>
+          <li>Bắt <strong>Từ để hỏi (Wh-word)</strong>, <strong>Chủ ngữ</strong> và <strong>Động từ chính</strong>.</li>
+          <li>90% thông tin xuất hiện tuần tự từ câu 1 → 2 → 3.</li>
         </ul>
       </div>
 
       <div class="tip-item">
-        <h3>2. Bẫy Paraphrase (Đồng nghĩa &amp; Đổi cấu trúc)</h3>
-        <p>Đáp án đúng hiếm khi lặp lại nguyên xi từ trong băng. Hãy chuẩn bị tâm lý bắt các cặp đồng nghĩa quen thuộc:</p>
+        <h3>2. Bẫy Paraphrase (Đồng nghĩa)</h3>
+        <p>Đáp án đúng hiếm khi lặp lại nguyên văn từ trong băng:</p>
         <ul>
           <li><em>postpone / delay</em> ↔ <em>reschedule / push back</em></li>
           <li><em>free of charge</em> ↔ <em>complimentary / at no cost</em></li>
           <li><em>sign up</em> ↔ <em>register / enroll</em></li>
-          <li><em>survey / feedback</em> ↔ <em>questionnaire / comments</em></li>
         </ul>
       </div>
 
       <div class="tip-item">
         <h3>3. Câu hỏi ngụ ý trong ngoặc kép ("...")</h3>
-        <p>Dạng: <em>What does the speaker mean when he/she says, "..."?</em></p>
         <ul>
-          <li>Không dịch nghĩa đen từng từ đơn lẻ; hãy nghe kỹ <strong>câu ngay trước và ngay sau</strong> câu trích dẫn để nắm mục đích giao tiếp (từ chối, gợi ý, nhấn mạnh sự khẩn cấp, hay xin lỗi).</li>
+          <li>Nghe kỹ <strong>câu ngay trước và ngay sau</strong> câu trích dẫn để hiểu mục đích (từ chối, gợi ý, nhấn mạnh khẩn cấp, hay xin lỗi).</li>
         </ul>
       </div>
 
       <div class="tip-item">
         <h3>4. Câu hỏi biểu đồ / bảng biểu (Graphic)</h3>
         <ul>
-          <li>Trong 30s đọc trước, xác định ngay <strong>điểm khác biệt</strong> giữa 4 lựa chọn (thường là tên cột, mức giá, ngày, hoặc mã phòng).</li>
-          <li>Băng thường sẽ nhắc tới <strong>thông tin ở cột/hàng bên cạnh</strong> (ví dụ: đọc tên món hàng hoặc thời gian) chứ không đọc thẳng đáp án — bạn phải đối chiếu sang cột còn lại để chọn.</li>
+          <li>Xác định điểm khác biệt giữa 4 đáp án trước khi nghe.</li>
+          <li>Băng thường nhắc thông tin ở <strong>cột/hàng bên cạnh</strong> để bạn tự đối chiếu ra đáp án.</li>
         </ul>
       </div>
     </div>
@@ -849,495 +750,66 @@
 
   <script>
     (function () {
-      const VIDEO_ID = "EW4wYwPkpwY";
-      const STORAGE_KEY = "toeic_p4_ew4wywpkpwy_v1";
+      const STORAGE_KEY = "toeic_p4_nav_v2";
+      const CLUSTER_IDS = [
+        "71-73", "74-76", "77-79", "80-82", "83-85",
+        "86-88", "89-91", "92-94", "95-97", "98-100"
+      ];
 
-      // Mốc giây mặc định cho từng cụm dựa trên 3 mốc gốc của video:
-      // 00:33 (33s) Nghe thi thử | 16:30 (990s) Gạch chân đáp án | 32:13 (1933s) Dịch song ngữ
-      const CLUSTERS = [
+      function buildDefaultTimestamps(listenBase, underlineBase, translateBase) {
+        return CLUSTER_IDS.map(function (_, idx) {
+          return {
+            listen: listenBase + idx * 95,
+            underline: underlineBase + idx * 94,
+            translate: translateBase + idx * 94
+          };
+        });
+      }
+
+      const DEFAULT_VIDEOS = [
         {
-          id: "71-73",
-          topic: "Tin nhắn thoại (Telephone Message)",
-          timestamps: { listen: 33, underline: 990, translate: 1933 },
-          questions: [
-            {
-              num: 71,
-              text: "Who most likely is the speaker?",
-              options: {
-                A: "A dental receptionist",
-                B: "A travel agent",
-                C: "A catering manager",
-                D: "An IT technician"
-              },
-              answer: "A",
-              paraphraseTip: "Từ khóa 'dental appointment / checkup' trong băng được paraphrase thành nghề nghiệp 'dental receptionist'."
-            },
-            {
-              num: 72,
-              text: "Why is the speaker calling?",
-              options: {
-                A: "To cancel an order",
-                B: "To confirm a schedule change",
-                C: "To request a payment",
-                D: "To announce a store opening"
-              },
-              answer: "B",
-              paraphraseTip: "'move your Thursday slot to Friday' tương đương với 'confirm a schedule change' (xác nhận đổi lịch)."
-            },
-            {
-              num: 73,
-              text: "What is the listener asked to do?",
-              options: {
-                A: "Arrive 15 minutes early",
-                B: "Bring an ID card",
-                C: "Call back to confirm",
-                D: "Fill out an online form"
-              },
-              answer: "C",
-              paraphraseTip: "Chú ý động từ mệnh lệnh cuối bài: 'please give us a ring' = 'Call back to confirm'."
-            }
-          ],
-          transcriptEn: "Hello, Ms. Tran. This is Maya calling from <mark class=\"hl-1\">Bright Smile Dental Clinic</mark>. I'm calling about your upcoming cleaning. Unfortunately, Dr. Patel has to attend an unexpected conference, so <mark class=\"hl-2\">we need to move your Thursday afternoon appointment to Friday at 2:00 P.M.</mark> instead. <mark class=\"hl-3\">Please give our front desk a ring at 555-0148 as soon as you get this message</mark> so we know that time works for you. Thank you!",
-          transcriptVi: "Xin chào cô Trần. Tôi là Maya gọi từ Phòng khám Nha khoa Bright Smile. Tôi gọi về lịch vệ sinh răng sắp tới của cô. Rất tiếc là bác sĩ Patel phải tham dự một hội nghị đột xuất, nên chúng tôi cần dời lịch hẹn chiều thứ Năm của cô sang 2 giờ chiều thứ Sáu. Vui lòng gọi lại cho quầy lễ tân theo số 555-0148 ngay khi cô nhận được tin nhắn này để chúng tôi biết khung giờ đó có phù hợp với cô không. Cảm ơn cô!"
+          id: "EW4wYwPkpwY",
+          label: "EP 7 (Mốc chuẩn)",
+          timestamps: buildDefaultTimestamps(33, 990, 1933)
         },
         {
-          id: "74-76",
-          topic: "Thông báo tại cửa hàng / siêu thị (Announcement)",
-          timestamps: { listen: 128, underline: 1084, translate: 2027 },
-          questions: [
-            {
-              num: 74,
-              text: "Where is the announcement being made?",
-              options: {
-                A: "At an airport terminal",
-                B: "In a department store",
-                C: "At a train station",
-                D: "In a public library"
-              },
-              answer: "B",
-              paraphraseTip: "Các từ 'shoppers', 'second floor', 'checkout counters' chỉ rõ bối cảnh cửa hàng bách hóa (department store)."
-            },
-            {
-              num: 75,
-              text: "What is being offered for a limited time?",
-              options: {
-                A: "Free gift wrapping",
-                B: "A discount on winter coats",
-                C: "Complimentary refreshments",
-                D: "Extended parking hours"
-              },
-              answer: "B",
-              paraphraseTip: "'30 percent off all winter outerwear' = 'A discount on winter coats' (bẫy: refreshments không được nhắc)."
-            },
-            {
-              num: 76,
-              text: "What will happen at 8:00 P.M.?",
-              options: {
-                A: "A prize drawing will take place.",
-                B: "The building will close.",
-                C: "A live band will perform.",
-                D: "A workshop will begin."
-              },
-              answer: "B",
-              paraphraseTip: "'doors will lock promptly at eight' được đổi cách diễn đạt thành 'The building will close'."
-            }
-          ],
-          transcriptEn: "Attention <mark class=\"hl-1\">shoppers</mark>. Thank you for visiting <mark class=\"hl-1\">Harbor Department Store</mark> this evening. For the next hour only, enjoy <mark class=\"hl-2\">30 percent off all winter coats and jackets</mark> on the third floor. Also, as a reminder, <mark class=\"hl-3\">our store will be closing promptly at 8:00 P.M.</mark> tonight, so please bring your items to the checkout counters on the main level before then.",
-          transcriptVi: "Xin quý khách hàng chú ý. Cảm ơn quý khách đã ghé thăm Cửa hàng Bách hóa Harbor tối nay. Chỉ trong một giờ tới, quý khách sẽ được giảm 30% cho tất cả áo khoác mùa đông tại tầng ba. Ngoài ra, xin nhắc lại rằng cửa hàng sẽ đóng cửa đúng 8 giờ tối nay, vì vậy vui lòng mang sản phẩm ra quầy thanh toán ở tầng trệt trước giờ đó."
+          id: "FoWz_PvFbGU",
+          label: "Video #12",
+          timestamps: buildDefaultTimestamps(30, 960, 1900)
         },
         {
-          id: "77-79",
-          topic: "Quảng cáo dịch vụ (Advertisement)",
-          timestamps: { listen: 224, underline: 1178, translate: 2121 },
-          questions: [
-            {
-              num: 77,
-              text: "What kind of business is being advertised?",
-              options: {
-                A: "A fitness center",
-                B: "A home cleaning service",
-                C: "A moving company",
-                D: "A furniture repair shop"
-              },
-              answer: "C",
-              paraphraseTip: "'pack your belongings', 'transport them safely' chỉ dịch vụ chuyển nhà (moving company)."
-            },
-            {
-              num: 78,
-              text: "What does the speaker emphasize about the company?",
-              options: {
-                A: "Its weekend availability",
-                B: "Its eco-friendly trucks",
-                C: "Its experienced staff",
-                D: "Its international branches"
-              },
-              answer: "C",
-              paraphraseTip: "'over 15 years of industry experience' = 'experienced staff'."
-            },
-            {
-              num: 79,
-              text: "How can listeners receive a special offer?",
-              options: {
-                A: "By visiting a local office",
-                B: "By booking through a Web site",
-                C: "By referring a friend",
-                D: "By paying in cash"
-              },
-              answer: "B",
-              paraphraseTip: "'reserve online at...' tương đương 'booking through a Web site'."
-            }
-          ],
-          transcriptEn: "Planning to relocate soon? Let <mark class=\"hl-1\">SwiftMove Professionals take the stress out of moving</mark> your home or office. Our team brings <mark class=\"hl-2\">more than 15 years of hands-on experience</mark> packing and transporting fragile items safely. <mark class=\"hl-3\">Book your moving date on our Web site before the end of the month</mark> and receive free packing boxes with your reservation.",
-          transcriptVi: "Bạn đang lên kế hoạch chuyển chỗ ở sớm? Hãy để SwiftMove Professionals xua tan căng thẳng khi chuyển nhà hoặc văn phòng của bạn. Đội ngũ của chúng tôi có hơn 15 năm kinh nghiệm thực tế trong việc đóng gói và vận chuyển đồ dễ vỡ an toàn. Đặt ngày chuyển trên trang web của chúng tôi trước cuối tháng để nhận thùng đóng gói miễn phí kèm theo đơn đặt lịch."
+          id: "ez6xS9H4DAo",
+          label: "Video #11",
+          timestamps: buildDefaultTimestamps(30, 960, 1900)
         },
         {
-          id: "80-82",
-          topic: "Phát thanh / Giao thông (Radio Broadcast)",
-          timestamps: { listen: 320, underline: 1272, translate: 2215 },
-          questions: [
-            {
-              num: 80,
-              text: "What is the main topic of the report?",
-              options: {
-                A: "A highway construction project",
-                B: "A severe weather warning",
-                C: "A downtown music festival",
-                D: "A new bus route"
-              },
-              answer: "A",
-              paraphraseTip: "'roadwork / lane closures on Highway 9' = 'highway construction project'."
-            },
-            {
-              num: 81,
-              text: "What are commuters advised to do?",
-              options: {
-                A: "Take an alternate route",
-                B: "Work from home",
-                C: "Use the subway instead",
-                D: "Leave their cars at a park-and-ride"
-              },
-              answer: "A",
-              paraphraseTip: "'take Oak Street instead to avoid delays' = 'Take an alternate route'."
-            },
-            {
-              num: 82,
-              text: "When will the situation end?",
-              options: {
-                A: "Later this afternoon",
-                B: "On Wednesday morning",
-                C: "Next Monday",
-                D: "At the end of the week"
-              },
-              answer: "D",
-              paraphraseTip: "'through Friday evening' thường đồng nghĩa với 'at the end of the week' trong TOEIC."
-            }
-          ],
-          transcriptEn: "Good morning, drivers. Here is your 7:30 traffic update. <mark class=\"hl-1\">Crews have started resurfacing two northbound lanes on Highway 9</mark> near the river bridge, causing heavy backups. To save time, <mark class=\"hl-2\">we strongly recommend taking Oak Street as a detour</mark> this morning. City officials expect <mark class=\"hl-3\">the roadwork to wrap up by Friday evening</mark>.",
-          transcriptVi: "Chào buổi sáng các tài xế. Đây là bản tin giao thông lúc 7 giờ 30. Đội thi công đã bắt đầu trải lại mặt đường hai làn hướng bắc trên Quốc lộ 9 gần cầu sông, gây ùn tắc kéo dài. Để tiết kiệm thời gian, chúng tôi khuyên bạn nên đi đường vòng qua phố Oak sáng nay. Giới chức thành phố dự kiến việc sửa đường sẽ hoàn tất vào tối thứ Sáu."
-        },
-        {
-          id: "83-85",
-          topic: "Trích đoạn cuộc họp (Meeting Excerpt)",
-          timestamps: { listen: 416, underline: 1366, translate: 2309 },
-          questions: [
-            {
-              num: 83,
-              text: "What is the speaker discussing?",
-              options: {
-                A: "Annual sales figures",
-                B: "A new software rollout",
-                C: "Office renovation plans",
-                D: "Employee travel expenses"
-              },
-              answer: "B",
-              paraphraseTip: "'upgrading to a cloud-based accounting platform' = 'A new software rollout'."
-            },
-            {
-              num: 84,
-              text: "What does the speaker mean when she says, \"That's a steep learning curve\"?",
-              options: {
-                A: "The software is too expensive.",
-                B: "Staff will need extra training.",
-                C: "The deadline should be moved up.",
-                D: "The manual is missing pages."
-              },
-              answer: "B",
-              paraphraseTip: "Câu ngụ ý trong ngoặc kép: ngay sau đó người nói đề cập việc tổ chức 'training sessions' cho nhân viên."
-            },
-            {
-              num: 85,
-              text: "What will the listeners receive after the meeting?",
-              options: {
-                A: "A printed handbook",
-                B: "A login link by e-mail",
-                C: "A list of team leaders",
-                D: "A revised budget"
-              },
-              answer: "B",
-              paraphraseTip: "'send an e-mail with your temporary password and portal link' = 'A login link by e-mail'."
-            }
-          ],
-          transcriptEn: "Thanks everyone for joining today's briefing. Next month, <mark class=\"hl-1\">our department is transitioning to a new cloud-based expense platform</mark>. Because the interface is completely different from our old system, <mark class=\"hl-2\">that's a steep learning curve, so we've scheduled two hands-on workshops next week</mark>. Right after this meeting, <mark class=\"hl-3\">I'll e-mail you a link to activate your account</mark>.",
-          transcriptVi: "Cảm ơn mọi người đã tham gia buổi họp ngắn hôm nay. Tháng tới, phòng ban chúng ta sẽ chuyển sang nền tảng quản lý chi phí trên đám mây mới. Vì giao diện khác hoàn toàn hệ thống cũ, việc làm quen sẽ khá thử thách nên chúng tôi đã lên lịch hai buổi thực hành vào tuần tới. Ngay sau cuộc họp này, tôi sẽ gửi email kèm đường dẫn kích hoạt tài khoản cho các bạn."
-        },
-        {
-          id: "86-88",
-          topic: "Hướng dẫn tham quan (Tour Guide)",
-          timestamps: { listen: 512, underline: 1460, translate: 2403 },
-          questions: [
-            {
-              num: 86,
-              text: "Where are the listeners?",
-              options: {
-                A: "At a botanical garden",
-                B: "At a historic factory",
-                C: "At an art museum",
-                D: "At a film studio"
-              },
-              answer: "B",
-              paraphraseTip: "'19th-century textile mill' = 'historic factory' (nhà máy dệt thế kỷ 19)."
-            },
-            {
-              num: 87,
-              text: "Why is a certain area closed today?",
-              options: {
-                A: "A private event is being held.",
-                B: "Safety inspections are underway.",
-                C: "The lighting is being replaced.",
-                D: "The floor is being polished."
-              },
-              answer: "C",
-              paraphraseTip: "'installing new LED fixtures' được paraphrase thành 'The lighting is being replaced'."
-            },
-            {
-              num: 88,
-              text: "What are visitors reminded NOT to do?",
-              options: {
-                A: "Touch the machinery",
-                B: "Take flash photographs",
-                C: "Bring food inside",
-                D: "Separate from the group"
-              },
-              answer: "A",
-              paraphraseTip: "Chú ý từ phủ định 'please refrain from touching' = 'NOT to touch'."
-            }
-          ],
-          transcriptEn: "Welcome to the <mark class=\"hl-1\">Riverfront Textile Mill, built in 1885</mark>. Today we'll explore how cotton fabrics were produced here over a century ago. Please note that the weaving hall on the upper level is closed today because <mark class=\"hl-2\">electricians are replacing the overhead lighting</mark>. As we walk through the main floor, <mark class=\"hl-3\">please refrain from touching any of the antique looms</mark>, as they are very delicate.",
-          transcriptVi: "Chào mừng đến với Nhà máy Dệt Riverfront, xây dựng năm 1885. Hôm nay chúng ta sẽ khám phá cách vải cotton được sản xuất tại đây hơn một thế kỷ trước. Xin lưu ý khu dệt ở tầng trên hôm nay đóng cửa vì thợ điện đang thay hệ thống đèn trần. Khi đi qua tầng chính, vui lòng không chạm vào bất kỳ khung cửi cổ nào vì chúng rất dễ hư hỏng."
-        },
-        {
-          id: "89-91",
-          topic: "Giới thiệu diễn giả (Speaker Introduction)",
-          timestamps: { listen: 608, underline: 1554, translate: 2497 },
-          questions: [
-            {
-              num: 89,
-              text: "What is the purpose of the event?",
-              options: {
-                A: "To celebrate a retirement",
-                B: "To launch a new product",
-                C: "To honor award winners",
-                D: "To welcome new interns"
-              },
-              answer: "C",
-              paraphraseTip: "'annual design excellence awards' = 'honor award winners'."
-            },
-            {
-              num: 90,
-              text: "What is mentioned about Ms. Alvarez?",
-              options: {
-                A: "She founded a nonprofit.",
-                B: "She recently published a book.",
-                C: "She won a prize last year.",
-                D: "She worked overseas for ten years."
-              },
-              answer: "B",
-              paraphraseTip: "'her latest book hit the bestseller list last month' = 'recently published a book'."
-            },
-            {
-              num: 91,
-              text: "What will happen after Ms. Alvarez's speech?",
-              options: {
-                A: "A Q&A session will start.",
-                B: "Dinner will be served.",
-                C: "A video will be shown.",
-                D: "Books will be signed."
-              },
-              answer: "B",
-              paraphraseTip: "'head to the banquet hall for dinner' = 'Dinner will be served'."
-            }
-          ],
-          transcriptEn: "Good evening, everyone, and welcome to our <mark class=\"hl-1\">annual Design Excellence Awards ceremony</mark>. Before we present tonight's trophies, I'm thrilled to introduce our keynote speaker, Elena Alvarez. Many of you know <mark class=\"hl-2\">her brand-new book on sustainable architecture, which was just released last month</mark>. Following her remarks, <mark class=\"hl-3\">we'll all move to the banquet hall for a three-course dinner</mark>.",
-          transcriptVi: "Chào buổi tối quý vị, chào mừng đến với lễ trao giải Thiết kế Xuất sắc thường niên. Trước khi trao cúp tối nay, tôi rất hân hạnh giới thiệu diễn giả chính, bà Elena Alvarez. Nhiều người trong số quý vị đã biết cuốn sách mới nhất của bà về kiến trúc bền vững, vừa mới phát hành tháng trước. Sau bài phát biểu của bà, tất cả chúng ta sẽ di chuyển sang phòng tiệc để dùng bữa tối ba món."
-        },
-        {
-          id: "92-94",
-          topic: "Hướng dẫn nội bộ (Talk / Instructions)",
-          timestamps: { listen: 704, underline: 1648, translate: 2591 },
-          questions: [
-            {
-              num: 92,
-              text: "Who is the intended audience for this talk?",
-              options: {
-                A: "Hotel guests",
-                B: "Warehouse workers",
-                C: "Restaurant servers",
-                D: "Security guards"
-              },
-              answer: "B",
-              paraphraseTip: "'loading dock', 'forklifts', 'shipping pallets' là từ vựng đặc trưng của nhân viên kho (warehouse workers)."
-            },
-            {
-              num: 93,
-              text: "What problem does the speaker mention?",
-              options: {
-                A: "A delivery truck is late.",
-                B: "Some labels were printed incorrectly.",
-                C: "A barcode scanner is broken.",
-                D: "The storage room is too warm."
-              },
-              answer: "B",
-              paraphraseTip: "'wrong destination codes on the shipping labels' = 'Some labels were printed incorrectly'."
-            },
-            {
-              num: 94,
-              text: "What should the listeners do before leaving?",
-              options: {
-                A: "Lock the side gate",
-                B: "Charge their handheld devices",
-                C: "Submit a shift log",
-                D: "Clean their workstations"
-              },
-              answer: "B",
-              paraphraseTip: "'plug your handheld scanners into the charging dock' = 'Charge their handheld devices'."
-            }
-          ],
-          transcriptEn: "Quick reminder before the <mark class=\"hl-1\">morning warehouse shift</mark> begins. Watch out for forklifts near loading dock B. Also, <mark class=\"hl-2\">yesterday's batch of shipping labels had the wrong zip codes printed on them</mark>, so please double-check every pallet before loading. Finally, at the end of your shift, <mark class=\"hl-3\">make sure to place your handheld scanners back on the charging dock</mark>.",
-          transcriptVi: "Nhắc nhanh trước khi ca làm việc buổi sáng tại kho bắt đầu. Hãy chú ý xe nâng gần khu bốc hàng B. Ngoài ra, lô nhãn giao hàng hôm qua bị in sai mã bưu chính, vì vậy vui lòng kiểm tra kỹ từng kiện hàng trước khi xếp lên xe. Cuối cùng, khi hết ca, nhớ đặt máy quét cầm tay vào đế sạc."
-        },
-        {
-          id: "95-97",
-          topic: "Câu hỏi biểu đồ (Graphic Question)",
-          timestamps: { listen: 800, underline: 1742, translate: 2685 },
-          questions: [
-            {
-              num: 95,
-              text: "What is the speaker mainly discussing?",
-              options: {
-                A: "A quarterly budget cut",
-                B: "Customer satisfaction survey results",
-                C: "Upcoming staff evaluations",
-                D: "A new loyalty program"
-              },
-              answer: "B",
-              paraphraseTip: "'feedback we collected from 500 shoppers' = 'Customer satisfaction survey results'."
-            },
-            {
-              num: 96,
-              text: "Look at the graphic. Which category needs the most improvement? (Checkout Speed: 62% | Product Quality: 91% | Store Cleanliness: 88% | Staff Helpfulness: 85%)",
-              options: {
-                A: "Product Quality",
-                B: "Store Cleanliness",
-                C: "Staff Helpfulness",
-                D: "Checkout Speed"
-              },
-              answer: "D",
-              paraphraseTip: "Mẹo Graphic: Băng nhắc 'the lowest-scoring area at 62 percent' — đối chiếu bảng thấy 62% là Checkout Speed."
-            },
-            {
-              num: 97,
-              text: "What solution does the speaker propose?",
-              options: {
-                A: "Hiring part-time cashiers",
-                B: "Installing self-checkout kiosks",
-                C: "Extending weekend hours",
-                D: "Offering online pickup"
-              },
-              answer: "B",
-              paraphraseTip: "'add four self-service payment machines' = 'Installing self-checkout kiosks'."
-            }
-          ],
-          transcriptEn: "Let's review <mark class=\"hl-1\">the customer feedback survey we collected from 500 shoppers</mark> last month. Overall, our product quality scored an impressive 91 percent. However, <mark class=\"hl-2\">our lowest-rated category was just 62 percent</mark>, mostly because lines get long on Saturdays. To fix this, <mark class=\"hl-3\">we plan to install four self-checkout kiosks</mark> near the main exit next quarter.",
-          transcriptVi: "Hãy cùng xem lại kết quả khảo sát ý kiến khách hàng từ 500 người mua sắm tháng trước. Nhìn chung, chất lượng sản phẩm đạt mức ấn tượng 91%. Tuy nhiên, hạng mục có điểm thấp nhất chỉ đạt 62%, chủ yếu vì hàng chờ thanh toán quá dài vào thứ Bảy. Để khắc phục, chúng tôi dự kiến lắp đặt bốn quầy tự thanh toán gần lối ra chính vào quý tới."
-        },
-        {
-          id: "98-100",
-          topic: "Tin nhắn thoại / Biểu đồ (Voicemail & Graphic)",
-          timestamps: { listen: 896, underline: 1836, translate: 2779 },
-          questions: [
-            {
-              num: 98,
-              text: "Why is the speaker calling?",
-              options: {
-                A: "To book a conference room",
-                B: "To inquire about a catering menu",
-                C: "To change a flight itinerary",
-                D: "To complain about an invoice"
-              },
-              answer: "A",
-              paraphraseTip: "'reserve a space for our regional seminar' = 'book a conference room'."
-            },
-            {
-              num: 99,
-              text: "Look at the graphic. Which room will the speaker probably choose? (Oak Room: 20 seats | Maple Room: 45 seats | Cedar Hall: 100 seats | Pine Suite: 15 seats)",
-              options: {
-                A: "Oak Room",
-                B: "Maple Room",
-                C: "Cedar Hall",
-                D: "Pine Suite"
-              },
-              answer: "B",
-              paraphraseTip: "Mẹo Graphic: Người nói cần chỗ cho 'about 40 attendees' — đối chiếu bảng chọn Maple Room (45 seats)."
-            },
-            {
-              num: 100,
-              text: "What does the speaker ask the listener to send?",
-              options: {
-                A: "A floor plan",
-                B: "A price quote",
-                C: "A parking pass",
-                D: "A list of AV equipment"
-              },
-              answer: "B",
-              paraphraseTip: "'e-mail me an estimate of the total cost' = 'send a price quote'."
-            }
-          ],
-          transcriptEn: "Hi, this is David Kim from Apex Logistics. <mark class=\"hl-1\">I'd like to book a meeting room at your hotel</mark> for our regional seminar on May 14. <mark class=\"hl-2\">We're expecting around 40 attendees</mark>, so we'll need a room that fits everyone comfortably with a projector. When you have a moment, <mark class=\"hl-3\">could you e-mail me a written price quote</mark> including morning coffee service? Thanks!",
-          transcriptVi: "Xin chào, tôi là David Kim từ công ty Apex Logistics. Tôi muốn đặt một phòng họp tại khách sạn của bạn cho hội thảo khu vực vào ngày 14 tháng 5. Chúng tôi dự kiến có khoảng 40 người tham dự, nên cần phòng đủ rộng rãi cho mọi người và có máy chiếu. Khi nào rảnh, bạn có thể gửi email cho tôi bảng báo giá chi tiết bao gồm dịch vụ cà phê buổi sáng không? Cảm ơn nhé!"
+          id: "Xv4S06CGnVw",
+          label: "Video #10",
+          timestamps: buildDefaultTimestamps(30, 960, 1900)
         }
       ];
 
-      // ===== STATE =====
       let state = {
-        activeCluster: 0,
-        answers: {}, // { "71": "A", ... }
-        graded: {},  // { "71-73": true, ... }
+        videos: JSON.parse(JSON.stringify(DEFAULT_VIDEOS)),
+        activeVideoIdx: 0,
+        activeClusterIdx: 0,
+        activeMode: "listen", // listen | underline | translate
+        done: {},  // { "EW4wYwPkpwY_71-73": true }
+        notes: {}, // { "EW4wYwPkpwY_71-73": "..." }
         videoCollapsed: false
       };
 
-      let currentSecond = CLUSTERS[0].timestamps.listen;
+      let currentSecond = 33;
       let isPlaying = false;
       let playTickTimer = null;
-      let activeMode = "listen"; // listen | underline | translate
+      let loadedVideoId = null;
 
-      // ===== DOM REFS =====
-      const ytPlayer = document.getElementById("ytPlayer");
+      // DOM
+      const videoTabs = document.getElementById("videoTabs");
+      const fileWarning = document.getElementById("fileWarning");
       const videoBox = document.getElementById("videoBox");
       const toggleVideoBtn = document.getElementById("toggleVideoBtn");
-      const fileWarning = document.getElementById("fileWarning");
-      const scorePill = document.getElementById("scorePill");
-      const clusterNav = document.getElementById("clusterNav");
-      const clusterTitle = document.getElementById("clusterTitle");
-      const clusterTopic = document.getElementById("clusterTopic");
-      const questionsMount = document.getElementById("questionsMount");
-      const gradeBtn = document.getElementById("gradeBtn");
-      const reviewBox = document.getElementById("reviewBox");
-      const legendRow = document.getElementById("legendRow");
-      const transcriptEn = document.getElementById("transcriptEn");
-      const transcriptVi = document.getElementById("transcriptVi");
-      const nextClusterBtn = document.getElementById("nextClusterBtn");
-      const resetClusterBtn = document.getElementById("resetClusterBtn");
-      const resetAllBtn = document.getElementById("resetAllBtn");
+      const ytPlayer = document.getElementById("ytPlayer");
 
       const btnModeListen = document.getElementById("btnModeListen");
       const btnModeUnderline = document.getElementById("btnModeUnderline");
@@ -1345,45 +817,59 @@
       const lblListenTime = document.getElementById("lblListenTime");
       const lblUnderlineTime = document.getElementById("lblUnderlineTime");
       const lblTranslateTime = document.getElementById("lblTranslateTime");
+
+      const btnBack10 = document.getElementById("btnBack10");
       const btnBack5 = document.getElementById("btnBack5");
       const btnPlayPause = document.getElementById("btnPlayPause");
       const btnFwd5 = document.getElementById("btnFwd5");
       const btnOpenPiP = document.getElementById("btnOpenPiP");
 
+      const currentVideoTitle = document.getElementById("currentVideoTitle");
+      const progressSummary = document.getElementById("progressSummary");
+      const clusterGrid = document.getElementById("clusterGrid");
+      const toggleDoneBtn = document.getElementById("toggleDoneBtn");
+      const nextClusterBtn = document.getElementById("nextClusterBtn");
+      const activeClusterLabel = document.getElementById("activeClusterLabel");
+      const activeModeLabel = document.getElementById("activeModeLabel");
+      const activeSecLabel = document.getElementById("activeSecLabel");
+      const saveCurrentTimeBtn = document.getElementById("saveCurrentTimeBtn");
+      const noteBox = document.getElementById("noteBox");
+      const customUrlInput = document.getElementById("customUrlInput");
+      const addVideoBtn = document.getElementById("addVideoBtn");
+      const resetAllBtn = document.getElementById("resetAllBtn");
+
       const tipsModal = document.getElementById("tipsModal");
       const openTipsBtn = document.getElementById("openTipsBtn");
       const closeTipsBtn = document.getElementById("closeTipsBtn");
 
-      // ===== STORAGE =====
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") {
-              state.activeCluster = Number.isInteger(parsed.activeCluster) ? parsed.activeCluster : 0;
-              state.answers = parsed.answers || {};
-              state.graded = parsed.graded || {};
+              if (Array.isArray(parsed.videos) && parsed.videos.length > 0) {
+                state.videos = parsed.videos;
+              }
+              state.activeVideoIdx = Number.isInteger(parsed.activeVideoIdx) ? parsed.activeVideoIdx : 0;
+              state.activeClusterIdx = Number.isInteger(parsed.activeClusterIdx) ? parsed.activeClusterIdx : 0;
+              state.activeMode = parsed.activeMode || "listen";
+              state.done = parsed.done || {};
+              state.notes = parsed.notes || {};
               state.videoCollapsed = !!parsed.videoCollapsed;
             }
           }
-        } catch (e) {
-          // Safari Private Browsing fallback
-        }
-        if (state.activeCluster < 0 || state.activeCluster >= CLUSTERS.length) {
-          state.activeCluster = 0;
-        }
+        } catch (e) {}
+        if (state.activeVideoIdx < 0 || state.activeVideoIdx >= state.videos.length) state.activeVideoIdx = 0;
+        if (state.activeClusterIdx < 0 || state.activeClusterIdx >= CLUSTER_IDS.length) state.activeClusterIdx = 0;
       }
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          // Ignore storage quota / private mode error
-        }
+        } catch (e) {}
       }
 
-      // ===== HELPERS =====
       function fmtTime(sec) {
         const s = Math.max(0, Math.floor(sec));
         const m = Math.floor(s / 60);
@@ -1391,17 +877,28 @@
         return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
       }
 
-      function updatePiPLink() {
-        const sec = Math.max(0, Math.floor(currentSecond));
-        btnOpenPiP.href = "https://youtu.be/" + VIDEO_ID + "?t=" + sec;
+      function getActiveVideo() {
+        return state.videos[state.activeVideoIdx];
       }
 
-      function initYouTubeIframe() {
+      function getActiveKey() {
+        return getActiveVideo().id + "_" + CLUSTER_IDS[state.activeClusterIdx];
+      }
+
+      function updatePiPLink() {
+        const vid = getActiveVideo().id;
+        btnOpenPiP.href = "https://youtu.be/" + vid + "?t=" + Math.max(0, Math.floor(currentSecond));
+      }
+
+      function loadIframeForVideo(videoId, startSec) {
+        if (loadedVideoId === videoId) return;
+        loadedVideoId = videoId;
         const isHttp = location.protocol === "http:" || location.protocol === "https:";
-        if (!isHttp) {
-          fileWarning.classList.add("show");
-        }
-        let src = "https://www.youtube.com/embed/" + VIDEO_ID + "?enablejsapi=1&rel=0&playsinline=1";
+        if (!isHttp) fileWarning.classList.add("show");
+
+        // Dùng youtube-nocookie.com + modestbranding + iv_load_policy=3 để giảm tracking & đề xuất gây nhiễu
+        let src = "https://www.youtube-nocookie.com/embed/" + videoId +
+          "?enablejsapi=1&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&start=" + Math.max(0, Math.floor(startSec || 0));
         if (isHttp && location.origin) {
           src += "&origin=" + encodeURIComponent(location.origin);
         }
@@ -1416,14 +913,6 @@
         );
       }
 
-      function seekAndPlay(sec) {
-        currentSecond = Math.max(0, Math.floor(sec));
-        updatePiPLink();
-        postYT("seekTo", [currentSecond, true]);
-        postYT("playVideo", []);
-        setPlaying(true);
-      }
-
       function setPlaying(playing) {
         isPlaying = playing;
         btnPlayPause.textContent = playing ? "⏸️ Tạm dừng" : "▶️ Phát tiếp";
@@ -1436,7 +925,14 @@
         }
       }
 
-      // Lắng nghe thông tin thời gian thực từ YouTube IFrame API (nếu trình duyệt cho phép)
+      function seekAndPlay(sec) {
+        currentSecond = Math.max(0, Math.floor(sec));
+        updatePiPLink();
+        postYT("seekTo", [currentSecond, true]);
+        postYT("playVideo", []);
+        setPlaying(true);
+      }
+
       window.addEventListener("message", function (event) {
         if (!event.data || typeof event.data !== "string") return;
         try {
@@ -1447,14 +943,11 @@
               updatePiPLink();
             }
             if (typeof data.info.playerState === "number") {
-              // 1 = playing, 2 = paused, 0 = ended
               if (data.info.playerState === 1 && !isPlaying) setPlaying(true);
               if ((data.info.playerState === 2 || data.info.playerState === 0) && isPlaying) setPlaying(false);
             }
           }
-        } catch (e) {
-          // Ignore non-JSON messages
-        }
+        } catch (e) {}
       });
 
       ytPlayer.addEventListener("load", function () {
@@ -1463,184 +956,115 @@
         }
       });
 
-      // ===== SCORE & RENDER =====
-      function computeScore() {
-        let total = 0;
-        CLUSTERS.forEach(function (c) {
-          if (state.graded[c.id]) {
-            c.questions.forEach(function (q) {
-              if (state.answers[q.num] === q.answer) total += 1;
-            });
-          }
-        });
-        return total;
-      }
+      function renderAll() {
+        const vid = getActiveVideo();
+        const ts = vid.timestamps[state.activeClusterIdx];
 
-      function renderScore() {
-        scorePill.textContent = "Điểm: " + computeScore() + "/30";
-      }
-
-      function renderNav() {
-        clusterNav.innerHTML = "";
-        CLUSTERS.forEach(function (c, idx) {
+        // Tabs
+        videoTabs.innerHTML = "";
+        state.videos.forEach(function (v, idx) {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "cluster-chip";
-          if (state.graded[c.id]) btn.classList.add("done");
-          if (idx === state.activeCluster) btn.classList.add("active");
-          btn.textContent = (state.graded[c.id] ? "✓ " : "") + c.id;
+          btn.className = "vtab-btn" + (idx === state.activeVideoIdx ? " active" : "");
+          btn.textContent = v.label;
           btn.addEventListener("click", function () {
-            state.activeCluster = idx;
+            state.activeVideoIdx = idx;
             saveState();
+            const targetSec = getActiveVideo().timestamps[state.activeClusterIdx][state.activeMode];
+            currentSecond = targetSec;
+            loadIframeForVideo(getActiveVideo().id, targetSec);
+            setPlaying(false);
             renderAll();
-            btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
           });
-          clusterNav.appendChild(btn);
-        });
-      }
-
-      function setActiveModeUI(mode) {
-        activeMode = mode;
-        btnModeListen.classList.toggle("active", mode === "listen");
-        btnModeUnderline.classList.toggle("active", mode === "underline");
-        btnModeTranslate.classList.toggle("active", mode === "translate");
-      }
-
-      function renderCluster() {
-        const c = CLUSTERS[state.activeCluster];
-        const isGraded = !!state.graded[c.id];
-
-        clusterTitle.textContent = "Cụm " + (state.activeCluster + 1) + "/10: Câu " + c.id;
-        clusterTopic.textContent = "Chủ đề: " + c.topic;
-
-        lblListenTime.textContent = fmtTime(c.timestamps.listen);
-        lblUnderlineTime.textContent = fmtTime(c.timestamps.underline);
-        lblTranslateTime.textContent = fmtTime(c.timestamps.translate);
-
-        questionsMount.innerHTML = "";
-
-        c.questions.forEach(function (q, qIdx) {
-          const card = document.createElement("article");
-          card.className = "q-card";
-
-          const colorClass = "c" + (qIdx + 1);
-          const selected = state.answers[q.num] || null;
-
-          const head = document.createElement("div");
-          head.className = "q-head";
-          head.innerHTML =
-            '<span class="q-badge ' + colorClass + '">Q' + q.num + '</span>' +
-            '<div class="q-text">' + q.text + '</div>';
-          card.appendChild(head);
-
-          const optsWrap = document.createElement("div");
-          optsWrap.className = "options-list";
-
-          ["A", "B", "C", "D"].forEach(function (key) {
-            const optBtn = document.createElement("button");
-            optBtn.type = "button";
-            optBtn.className = "opt-btn";
-
-            if (isGraded) {
-              if (key === q.answer) {
-                optBtn.classList.add("correct");
-              } else if (selected === key && key !== q.answer) {
-                optBtn.classList.add("wrong");
-              }
-            } else if (selected === key) {
-              optBtn.classList.add("selected");
-            }
-
-            optBtn.innerHTML =
-              '<span class="opt-key">' + key + '</span>' +
-              '<span>' + q.options[key] + '</span>';
-
-            optBtn.addEventListener("click", function () {
-              if (state.graded[c.id]) return;
-              state.answers[q.num] = key;
-              saveState();
-              renderCluster();
-            });
-
-            optsWrap.appendChild(optBtn);
-          });
-
-          card.appendChild(optsWrap);
-
-          const explain = document.createElement("div");
-          explain.className = "q-explain" + (isGraded ? " show" : "");
-          const userPickText = selected
-            ? (selected === q.answer ? "✅ Bạn chọn đúng (" + selected + "). " : "❌ Bạn chọn " + selected + " — Đáp án đúng: " + q.answer + ". ")
-            : "⚠️ Chưa chọn — Đáp án đúng: " + q.answer + ". ";
-          explain.innerHTML =
-            "<div><strong>" + userPickText + "</strong></div>" +
-            "<div style='margin-top:4px'>🔑 <em>Paraphrase &amp; Mẹo:</em> " + q.paraphraseTip + "</div>";
-          card.appendChild(explain);
-
-          questionsMount.appendChild(card);
+          videoTabs.appendChild(btn);
         });
 
-        gradeBtn.style.display = isGraded ? "none" : "flex";
-        reviewBox.classList.toggle("show", isGraded);
+        // Mode labels
+        btnModeListen.classList.toggle("active", state.activeMode === "listen");
+        btnModeUnderline.classList.toggle("active", state.activeMode === "underline");
+        btnModeTranslate.classList.toggle("active", state.activeMode === "translate");
+        lblListenTime.textContent = fmtTime(ts.listen);
+        lblUnderlineTime.textContent = fmtTime(ts.underline);
+        lblTranslateTime.textContent = fmtTime(ts.translate);
 
-        if (isGraded) {
-          legendRow.innerHTML = c.questions
-            .map(function (q, i) {
-              return '<span class="legend-tag c' + (i + 1) + '">Q' + q.num + '</span>';
-            })
-            .join("");
-          transcriptEn.innerHTML = c.transcriptEn;
-          transcriptVi.textContent = c.transcriptVi;
-
-          if (state.activeCluster < CLUSTERS.length - 1) {
-            nextClusterBtn.textContent = "Sang cụm tiếp theo (" + CLUSTERS[state.activeCluster + 1].id + ") →";
-          } else {
-            nextClusterBtn.textContent = "🎉 Hoàn thành 10/10 cụm — Xem lại từ đầu";
-          }
-        }
-      }
-
-      function renderVideoState() {
+        // Video collapse
         videoBox.classList.toggle("collapsed", state.videoCollapsed);
         toggleVideoBtn.textContent = state.videoCollapsed ? "Mở video" : "Thu gọn";
+
+        // Summary & Grid
+        currentVideoTitle.textContent = vid.label + " • " + vid.id;
+        let doneCount = 0;
+        CLUSTER_IDS.forEach(function (cid) {
+          if (state.done[vid.id + "_" + cid]) doneCount += 1;
+        });
+        progressSummary.textContent = "Đã nghe: " + doneCount + "/10 cụm • Bấm cụm để nhảy tới đúng đoạn";
+
+        clusterGrid.innerHTML = "";
+        CLUSTER_IDS.forEach(function (cid, idx) {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "cluster-tile";
+          const isDone = !!state.done[vid.id + "_" + cid];
+          if (isDone) tile.classList.add("done");
+          if (idx === state.activeClusterIdx) tile.classList.add("active");
+
+          const tSec = vid.timestamps[idx][state.activeMode];
+          tile.innerHTML =
+            '<span class="c-range">' + (isDone ? "✓ " : "") + "Q" + cid + "</span>" +
+            '<span class="c-time">' + fmtTime(tSec) + "</span>";
+
+          tile.addEventListener("click", function () {
+            state.activeClusterIdx = idx;
+            saveState();
+            renderAll();
+            seekAndPlay(vid.timestamps[idx][state.activeMode]);
+          });
+          clusterGrid.appendChild(tile);
+        });
+
+        const key = getActiveKey();
+        const isCurrentDone = !!state.done[key];
+        toggleDoneBtn.textContent = isCurrentDone ? "✓ Đã nghe cụm này (Bấm để bỏ)" : "✓ Đánh dấu đã nghe cụm này";
+
+        activeClusterLabel.textContent = CLUSTER_IDS[state.activeClusterIdx];
+        activeModeLabel.textContent = state.activeMode === "listen" ? "Nghe thi thử" : (state.activeMode === "underline" ? "Gạch chân" : "Dịch song ngữ");
+        activeSecLabel.textContent = fmtTime(ts[state.activeMode]);
+
+        noteBox.value = state.notes[key] || "";
+        updatePiPLink();
       }
 
-      function renderAll() {
-        renderScore();
-        renderNav();
-        renderCluster();
-        renderVideoState();
-      }
-
-      // ===== EVENTS =====
+      // Events
       toggleVideoBtn.addEventListener("click", function () {
         state.videoCollapsed = !state.videoCollapsed;
         saveState();
-        renderVideoState();
+        renderAll();
       });
 
       btnModeListen.addEventListener("click", function () {
-        setActiveModeUI("listen");
-        seekAndPlay(CLUSTERS[state.activeCluster].timestamps.listen);
+        state.activeMode = "listen";
+        saveState();
+        renderAll();
+        seekAndPlay(getActiveVideo().timestamps[state.activeClusterIdx].listen);
       });
 
       btnModeUnderline.addEventListener("click", function () {
-        setActiveModeUI("underline");
-        seekAndPlay(CLUSTERS[state.activeCluster].timestamps.underline);
+        state.activeMode = "underline";
+        saveState();
+        renderAll();
+        seekAndPlay(getActiveVideo().timestamps[state.activeClusterIdx].underline);
       });
 
       btnModeTranslate.addEventListener("click", function () {
-        setActiveModeUI("translate");
-        seekAndPlay(CLUSTERS[state.activeCluster].timestamps.translate);
+        state.activeMode = "translate";
+        saveState();
+        renderAll();
+        seekAndPlay(getActiveVideo().timestamps[state.activeClusterIdx].translate);
       });
 
-      btnBack5.addEventListener("click", function () {
-        seekAndPlay(Math.max(0, currentSecond - 5));
-      });
-
-      btnFwd5.addEventListener("click", function () {
-        seekAndPlay(currentSecond + 5);
-      });
+      btnBack10.addEventListener("click", function () { seekAndPlay(Math.max(0, currentSecond - 10)); });
+      btnBack5.addEventListener("click", function () { seekAndPlay(Math.max(0, currentSecond - 5)); });
+      btnFwd5.addEventListener("click", function () { seekAndPlay(currentSecond + 5); });
 
       btnPlayPause.addEventListener("click", function () {
         if (isPlaying) {
@@ -1652,65 +1076,91 @@
         }
       });
 
-      gradeBtn.addEventListener("click", function () {
-        const c = CLUSTERS[state.activeCluster];
-        state.graded[c.id] = true;
+      toggleDoneBtn.addEventListener("click", function () {
+        const key = getActiveKey();
+        if (state.done[key]) delete state.done[key];
+        else state.done[key] = true;
         saveState();
         renderAll();
-        reviewBox.scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
       nextClusterBtn.addEventListener("click", function () {
-        if (state.activeCluster < CLUSTERS.length - 1) {
-          state.activeCluster += 1;
-        } else {
-          state.activeCluster = 0;
-        }
+        state.activeClusterIdx = (state.activeClusterIdx + 1) % CLUSTER_IDS.length;
         saveState();
         renderAll();
-        setActiveModeUI("listen");
-        currentSecond = CLUSTERS[state.activeCluster].timestamps.listen;
-        updatePiPLink();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        seekAndPlay(getActiveVideo().timestamps[state.activeClusterIdx][state.activeMode]);
       });
 
-      resetClusterBtn.addEventListener("click", function () {
-        const c = CLUSTERS[state.activeCluster];
-        delete state.graded[c.id];
-        c.questions.forEach(function (q) {
-          delete state.answers[q.num];
-        });
+      saveCurrentTimeBtn.addEventListener("click", function () {
+        const vid = getActiveVideo();
+        vid.timestamps[state.activeClusterIdx][state.activeMode] = Math.max(0, Math.floor(currentSecond));
         saveState();
+        renderAll();
+      });
+
+      noteBox.addEventListener("input", function () {
+        state.notes[getActiveKey()] = noteBox.value;
+        saveState();
+      });
+
+      function extractYouTubeId(url) {
+        const m = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+
+      addVideoBtn.addEventListener("click", function () {
+        const url = customUrlInput.value.trim();
+        const id = extractYouTubeId(url);
+        if (!id) {
+          alert("Link YouTube chưa hợp lệ. Ví dụ: https://www.youtube.com/watch?v=EW4wYwPkpwY");
+          return;
+        }
+        const existing = state.videos.findIndex(function (v) { return v.id === id; });
+        if (existing >= 0) {
+          state.activeVideoIdx = existing;
+        } else {
+          state.videos.push({
+            id: id,
+            label: "Video #" + (state.videos.length + 1),
+            timestamps: buildDefaultTimestamps(30, 960, 1900)
+          });
+          state.activeVideoIdx = state.videos.length - 1;
+        }
+        customUrlInput.value = "";
+        saveState();
+        const sec = getActiveVideo().timestamps[state.activeClusterIdx][state.activeMode];
+        currentSecond = sec;
+        loadIframeForVideo(id, sec);
         renderAll();
       });
 
       resetAllBtn.addEventListener("click", function () {
-        if (!confirm("Xóa toàn bộ đáp án và điểm số đã lưu?")) return;
-        state.activeCluster = 0;
-        state.answers = {};
-        state.graded = {};
+        if (!confirm("Đặt lại toàn bộ mốc thời gian, ghi chú và tiến độ?")) return;
+        state.videos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
+        state.activeVideoIdx = 0;
+        state.activeClusterIdx = 0;
+        state.activeMode = "listen";
+        state.done = {};
+        state.notes = {};
         saveState();
+        loadedVideoId = null;
+        const sec = getActiveVideo().timestamps[0].listen;
+        currentSecond = sec;
+        loadIframeForVideo(getActiveVideo().id, sec);
         renderAll();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
-      openTipsBtn.addEventListener("click", function () {
-        tipsModal.classList.add("open");
-      });
-
-      closeTipsBtn.addEventListener("click", function () {
-        tipsModal.classList.remove("open");
-      });
-
+      openTipsBtn.addEventListener("click", function () { tipsModal.classList.add("open"); });
+      closeTipsBtn.addEventListener("click", function () { tipsModal.classList.remove("open"); });
       tipsModal.addEventListener("click", function (e) {
         if (e.target === tipsModal) tipsModal.classList.remove("open");
       });
 
-      // ===== INIT =====
+      // Init
       loadState();
-      initYouTubeIframe();
-      currentSecond = CLUSTERS[state.activeCluster].timestamps.listen;
-      updatePiPLink();
+      const initSec = getActiveVideo().timestamps[state.activeClusterIdx][state.activeMode];
+      currentSecond = initSec;
+      loadIframeForVideo(getActiveVideo().id, initSec);
       renderAll();
     })();
   </script>
