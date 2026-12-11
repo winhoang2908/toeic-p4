@@ -278,6 +278,7 @@
       transition: all 0.25s ease;
     }
     .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-box.shielded iframe { pointer-events: none; }
     .video-box.hidden { display: none; }
 
     .mode-grid {
@@ -592,6 +593,7 @@
             <button class="btn-sm" data-size="lg" onclick="setPlayerSize('lg')">Lớn</button>
             <button class="btn-sm" data-size="xl" onclick="setPlayerSize('xl')">Rạp</button>
           </div>
+          <button class="btn-sm" onclick="toggleShield()" id="shieldBtn" title="Khóa chạm lên khung video để không hiện tên kênh / chữ che đề">🛡️ Chống che</button>
           <button class="btn-sm" onclick="toggleFullscreen()" title="Toàn màn hình">⛶</button>
           <button class="btn-sm" onclick="toggleVideo()" id="toggleVidBtn">▲ Thu gọn</button>
           <button class="btn-sm btn-danger" onclick="deleteCurrentDeck()" title="Xóa bộ đề">🗑</button>
@@ -1765,6 +1767,15 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       document.getElementById("toggleVidBtn").textContent = vidHidden ? "▼ Mở video" : "▲ Thu gọn";
     }
 
+    let vidShielded = false;
+    function toggleShield() {
+      vidShielded = !vidShielded;
+      document.getElementById("videoBox").classList.toggle("shielded", vidShielded);
+      const btn = document.getElementById("shieldBtn");
+      btn.classList.toggle("active-size", vidShielded);
+      btn.textContent = vidShielded ? "🛡️ Đang khóa" : "🛡️ Chống che";
+    }
+
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
@@ -1809,7 +1820,7 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
 
     function buildYouTubeEmbedSrc(videoId) {
       const isHttp = location.protocol === "http:" || location.protocol === "https:";
-      let src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&rel=0&playsinline=1&modestbranding=1`;
+      let src = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0`;
       if (isHttp && location.origin) {
         src += `&origin=${encodeURIComponent(location.origin)}`;
       }
