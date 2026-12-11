@@ -539,6 +539,44 @@
     .bar-track { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
 
+
+    .btn-q-vi {
+      background: rgba(168, 85, 247, 0.16);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .btn-q-vi.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .q-vi-sub {
+      color: #c4b5fd;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-top: 4px;
+      line-height: 1.38;
+    }
+    .opt-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+    .opt-vi-sub {
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.8rem; }
   </style>
@@ -746,6 +784,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'unseasonably warm weather today' = thời tiết hôm nay ấm hơn bình thường so với mùa này."
+          ,
+            textVi: "Người nói ngụ ý điều gì về thời tiết hôm nay?",
+            optionsVi: ["Dự kiến có mưa lớn vào tối muộn nay.", "Trời ấm hơn bình thường so với thời điểm này trong năm.", "Gió mạnh đang thổi từ vùng ven biển.", "Nhiệt độ sẽ duy trì dưới 10 độ."]
           },
           {
             num: 72,
@@ -759,6 +800,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'from next week... the high temperature should drop down to below 10 degrees'."
+          ,
+            textVi: "Điều gì có khả năng sẽ xảy ra vào tuần tới?",
+            optionsVi: ["Một hệ thống áp cao sẽ hình thành.", "Nhiệt độ sẽ giảm xuống dưới 10 độ.", "Các bản tin giao thông sẽ bị hủy.", "Trời nắng ráo sẽ tiếp tục suốt cả tuần."]
           },
           {
             num: 73,
@@ -772,6 +816,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 2,
             explain: "'It is 5:00 now and we will have the next weather report in exactly 1 hour' => 6:00."
+          ,
+            textVi: "Bản tin dự báo thời tiết tiếp theo sẽ diễn ra khi nào?",
+            optionsVi: ["Lúc 5:00", "Lúc 5:30", "Lúc 6:00", "Lúc 7:00"]
           }
         ]
       },
@@ -796,6 +843,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'The Oasis Art Supplies... sell quality art materials' = cửa hàng bán dụng cụ mỹ thuật."
+          ,
+            textVi: "Loại hình doanh nghiệp nào đang được quảng cáo?",
+            optionsVi: ["Một bảo tàng nghệ thuật", "Một cửa hàng bán họa cụ / dụng cụ mỹ thuật", "Một công ty thiết kế đồ họa", "Một xưởng đóng khung tranh"]
           },
           {
             num: 75,
@@ -809,6 +859,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 2,
             explain: "'receive $500 of art supplies from our store'."
+          ,
+            textVi: "Những người thắng cuộc thi sẽ nhận được gì?",
+            optionsVi: ["Giải thưởng tiền mặt 300 đô la", "Các lớp học vẽ miễn phí trong một năm", "Họa cụ trị giá 500 đô la", "Một buổi triển lãm tại Grover City"]
           },
           {
             num: 76,
@@ -822,6 +875,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'For complete schedules for the contest and other activities... please visit our website'."
+          ,
+            textVi: "Theo quảng cáo, thông tin gì có trên trang web?",
+            optionsVi: ["Danh sách những người thắng cuộc thi trước đây", "Lịch trình đầy đủ của các hoạt động sự kiện", "Các bài hướng dẫn vẽ trực tuyến", "Phiếu giảm giá cho ngày thứ Bảy"]
           }
         ]
       },
@@ -846,6 +902,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 2,
             explain: "Hai graphic designers mới gia nhập phòng ban của người nói và nhóm vừa thiết kế logo/nhân vật 6 tháng qua (khác với phòng Advertising của David)."
+          ,
+            textVi: "Người nói nhiều khả năng làm việc cho phòng ban nào?",
+            optionsVi: ["Phòng Nhân sự", "Phòng Quảng cáo", "Phòng Thiết kế sản phẩm / Đồ họa", "Phòng Kế toán"]
           },
           {
             num: 78,
@@ -859,6 +918,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'two new graphic designers will be joining... if any of you can help with their training next week'."
+          ,
+            textVi: "Người nói cần hỗ trợ việc gì?",
+            optionsVi: ["Tạo logo mới cho công ty", "Đào tạo các nhà thiết kế mới được tuyển dụng", "Tổ chức tiệc ra mắt sản phẩm", "Lập ngân sách quảng cáo"]
           },
           {
             num: 79,
@@ -872,6 +934,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'next month's release of new stationery'."
+          ,
+            textVi: "Sự kiện nào được lên lịch diễn ra vào tháng tới?",
+            optionsVi: ["Việc chuyển địa điểm phòng ban", "Lễ ra mắt dòng văn phòng phẩm mới", "Một cuộc thi thiết kế đồ họa", "Đánh giá hiệu suất làm việc hằng năm"]
           }
         ]
       },
@@ -896,6 +961,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "Cảm ơn tình nguyện viên hội đồng phỏng vấn và hướng dẫn quy trình các vòng phỏng vấn."
+          ,
+            textVi: "Mục đích của bài nói là gì?",
+            optionsVi: ["Chào mừng các nhân viên mới tuyển", "Hướng dẫn các tình nguyện viên về quy trình phỏng vấn", "Thông báo việc sáp nhập công ty", "Rà soát mục tiêu doanh số hằng năm"]
           },
           {
             num: 81,
@@ -909,6 +977,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 2,
             explain: "'Thank you all for volunteering to be on the interview committee... From tomorrow, you'll start the first round of interviews'."
+          ,
+            textVi: "Ai sẽ tiến hành vòng phỏng vấn đầu tiên?",
+            optionsVi: ["Chủ tịch công ty", "Giám đốc nhân sự", "Các thành viên tình nguyện trong hội đồng phỏng vấn", "Các chuyên viên tuyển dụng bên ngoài"]
           },
           {
             num: 82,
@@ -922,6 +993,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'Now let me hand out the envelopes that contain the résumés'."
+          ,
+            textVi: "Điều gì sẽ diễn ra tiếp theo?",
+            optionsVi: ["Người nghe sẽ ăn trưa với các ứng viên.", "Người nói sẽ phát hồ sơ (résumé) của các ứng viên.", "Giám đốc nhân sự sẽ phát biểu.", "Các phiếu chấm điểm sẽ được thu lại."]
           }
         ]
       },
@@ -946,6 +1020,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'doing some maintenance work on our electrical system this weekend'."
+          ,
+            textVi: "Loại công việc nào được lên lịch vào cuối tuần này?",
+            optionsVi: ["Thay thảm văn phòng", "Bảo trì hệ thống điện", "Lắp đặt máy chủ mạng", "Sửa chữa điều hòa không khí"]
           },
           {
             num: 84,
@@ -959,6 +1036,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'turn off your computers and other electronic devices before you leave work on Friday afternoon'."
+          ,
+            textVi: "Nhân viên được yêu cầu làm gì trước khi ra về vào thứ Sáu?",
+            optionsVi: ["Sao lưu tệp lên đám mây", "Tắt các thiết bị điện tử", "Khóa tất cả tủ đựng hồ sơ", "Rút phích cắm tủ lạnh phòng nghỉ"]
           },
           {
             num: 85,
@@ -972,6 +1052,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "Vế sau giải thích ngay: bảo trì là việc bắt buộc ('necessary part of our company procedures') để đảm bảo an toàn."
+          ,
+            textVi: "Người đàn ông ngụ ý gì khi nói: 'Chúng tôi xin lỗi vì gây phiền hà cho các bạn'?",
+            optionsVi: ["Nhân viên phải làm thêm giờ vào Chủ nhật.", "Việc cúp điện là không thể tránh khỏi vì lý do an toàn.", "Một số máy tính đã bị hỏng vào tuần trước.", "Tòa nhà sẽ đóng cửa vào thứ Hai."]
           }
         ]
       },
@@ -996,6 +1079,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'introduce our new senior vice president for overseas sales, Rachel Park'."
+          ,
+            textVi: "Mục đích chính của bài nói là gì?",
+            optionsVi: ["Thông báo khai trương chi nhánh nước ngoài", "Giới thiệu một lãnh đạo cấp cao mới", "Đánh giá doanh số quý tại châu Á", "Chúc mừng một quản lý sắp nghỉ hưu"]
           },
           {
             num: 87,
@@ -1009,6 +1095,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'in charge of managing Asian branches at AdPro, our major competitor'."
+          ,
+            textVi: "Điều gì được nhắc đến về Rachel Park?",
+            optionsVi: ["Cô ấy được thăng chức từ nội bộ công ty.", "Trước đây cô ấy từng quản lý các chi nhánh châu Á cho một đối thủ cạnh tranh.", "Cô ấy sẽ chuyển đến Paris vào tháng tới.", "Cô ấy đã thành lập AdPro mười năm trước."]
           },
           {
             num: 88,
@@ -1022,6 +1111,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'stays after the meeting to say hello to Rachel and have some refreshments'."
+          ,
+            textVi: "Điều gì sẽ diễn ra sau cuộc họp?",
+            optionsVi: ["Một buổi đào tạo về bán hàng quốc tế", "Tiệc chào mừng kèm đồ ăn nhẹ", "Các buổi phỏng vấn cá nhân với bà Park", "Chuyến tham quan trụ sở chính công ty"]
           }
         ]
       },
@@ -1046,6 +1138,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "Mời ứng viên đến thăm phòng thí nghiệm tuần tới để gặp các quản lý và kỹ sư cấp cao."
+          ,
+            textVi: "Mục đích của cuộc gọi là gì?",
+            optionsVi: ["Mời nhận việc qua điện thoại", "Mời ứng viên đến thăm trực tiếp tại phòng thí nghiệm", "Xác nhận chi tiết đặt vé máy bay", "Yêu cầu bổ sung người tham chiếu"]
           },
           {
             num: 90,
@@ -1059,6 +1154,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'finally meet you in person' hàm ý trước đó đã trao đổi qua hồ sơ/điện thoại/trực tuyến rồi."
+          ,
+            textVi: "Người phụ nữ ngụ ý gì khi nói: 'cuối cùng cũng được gặp trực tiếp ông'?",
+            optionsVi: ["Ông Mitchell từng đến thăm phòng thí nghiệm trước đây.", "Họ đã từng trao đổi từ xa hoặc trực tuyến trước đó.", "Vị trí này đã bỏ trống suốt một năm.", "Các quản lý cấp cao hiếm khi tham dự phỏng vấn."]
           },
           {
             num: 91,
@@ -1072,6 +1170,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'give me a call back at 11-555-752145 with your preferences'."
+          ,
+            textVi: "Người nói yêu cầu ông Mitchell làm gì?",
+            optionsVi: ["Tự đặt phòng khách sạn cho mình", "Gọi lại cho cô ấy để báo ngày thuận tiện", "Gửi email bản hồ sơ cập nhật", "Đến vào sáng thứ Sáu"]
           }
         ]
       },
@@ -1096,6 +1197,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'calling about a mistake on the bill... being charged for four deliveries... received only three'."
+          ,
+            textVi: "Người nói gọi điện về vấn đề gì?",
+            optionsVi: ["Một lô hàng dây đồng bị giao trễ", "Việc tính thừa tiền trên hóa đơn hằng tháng", "Một thiết bị nhà máy bị hỏng", "Sự thay đổi phương thức thanh toán"]
           },
           {
             num: 93,
@@ -1109,6 +1213,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 2,
             explain: "Ba ngày giao đúng là Aug 5, Aug 12 và Aug 27 — ngày thứ 4 còn lại trên bảng sao kê chính là khoản tính thừa cần xóa."
+          ,
+            textVi: "Nhìn vào biểu đồ. Khoản phí của ngày nào cần được xóa/chỉnh sửa?",
+            optionsVi: ["Ngày 5 tháng 8", "Ngày 12 tháng 8", "Ngày 19 tháng 8 (ngày thứ 4 ngoài các ngày 5, 12, 27/8)", "Ngày 27 tháng 8"]
           },
           {
             num: 94,
@@ -1122,6 +1229,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'send us a corrected statement as soon as possible'."
+          ,
+            textVi: "Người nói yêu cầu điều gì?",
+            optionsVi: ["Một chuyến giao hàng bổ sung vào tuần tới", "Một bảng sao kê thanh toán đã chỉnh sửa", "Giảm giá cho ống thép", "Một cuộc gọi từ trưởng phòng kế toán"]
           }
         ]
       },
@@ -1146,6 +1256,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'Due to the congested condition of the runway, the departure gate... has been changed from 15B to 12A'."
+          ,
+            textVi: "Lý do của thông báo là gì?",
+            optionsVi: ["Một chuyến bay đi Chicago đã bị hủy.", "Cổng khởi hành đã thay đổi do đường băng bị ùn tắc.", "Thẻ lên máy bay cần được in lại.", "Giờ khởi hành được dời sang 9:45 sáng."]
           },
           {
             num: 96,
@@ -1159,6 +1272,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 2,
             explain: "Cổng cũ 15B trên thẻ lên máy bay đã đổi thành 12A."
+          ,
+            textVi: "Nhìn vào biểu đồ. Thông tin nào trên thẻ lên máy bay không còn chính xác?",
+            optionsVi: ["Số hiệu chuyến bay", "Thành phố điểm đến", "Cổng lên máy bay (15B)", "Giờ khởi hành (9:45 sáng)"]
           },
           {
             num: 97,
@@ -1172,6 +1288,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'consult with a gate agent or use one of our Information Hotline telephones'."
+          ,
+            textVi: "Hành khách nên làm gì nếu có thắc mắc?",
+            optionsVi: ["Đến quầy vé bên ngoài", "Hỏi nhân viên tại cổng hoặc dùng điện thoại đường dây nóng ở nhà ga", "Kiểm tra ứng dụng di động của hãng hàng không", "Chờ tại cổng 15B để được hỗ trợ"]
           }
         ]
       },
@@ -1196,6 +1315,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'welcome to your first day at Kingsville Electronics... new employees in our sales force'."
+          ,
+            textVi: "Người nghe nhiều khả năng là ai?",
+            optionsVi: ["Các quản lý kinh doanh khu vực", "Các nhân viên kinh doanh mới được tuyển dụng", "Các nhà cung cấp thiết bị điện tử đến thăm", "Các giảng viên đào tạo chăm sóc khách hàng"]
           },
           {
             num: 99,
@@ -1209,6 +1331,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 1,
             explain: "'Since you've already received your company manuals'."
+          ,
+            textVi: "Người nghe đã được phát thứ gì trước đó?",
+            optionsVi: ["Máy tính xách tay công ty", "Sổ tay hướng dẫn của công ty", "Thẻ ra vào an ninh", "Danh sách liên hệ khách hàng"]
           },
           {
             num: 100,
@@ -1222,6 +1347,9 @@ const DEFAULT_DECKS = [
             ],
             answer: 2,
             explain: "Hai buổi cuối đổi chỗ cho nhau vì senior sales agents 3 giờ mới tới => buổi gặp senior sales representatives trở thành chương trình cuối cùng."
+          ,
+            textVi: "Nhìn vào biểu đồ. Chương trình cuối cùng trong lịch trình sẽ là gì?",
+            optionsVi: ["Rà soát chính sách phòng ban", "Nghỉ trưa", "Gặp gỡ các đại diện bán hàng cấp cao (đã đổi sang khung giờ cuối lúc 3:00)", "Tham quan phòng trưng bày"]
           }
         ]
       }
@@ -1261,6 +1389,33 @@ let currentClusterIdx = 0;
 let sessionSelections = {};
 let sessionTelemetry = {};
 let gradedClusters = {};
+let translatedQuestions = {};
+let dynamicViCache = {};
+
+async function translateTextToVi(text) {
+  const clean = text.replace(/<[^>]*>/g, "");
+  if (dynamicViCache[clean]) return dynamicViCache[clean];
+  try {
+    const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=" + encodeURIComponent(clean);
+    const res = await fetch(url);
+    const data = await res.json();
+    const translated = (data && data[0]) ? data[0].map(seg => seg[0]).join("") : "";
+    if (translated) dynamicViCache[clean] = translated;
+    return translated;
+  } catch (e) {
+    return "";
+  }
+}
+
+async function ensureQuestionVi(q) {
+  if (q.textVi && Array.isArray(q.optionsVi) && q.optionsVi.length === q.options.length) return;
+  const [tStem, ...tOpts] = await Promise.all([
+    translateTextToVi(q.text),
+    ...q.options.map(o => translateTextToVi(o))
+  ]);
+  if (tStem) q.textVi = tStem;
+  if (tOpts.some(Boolean)) q.optionsVi = tOpts;
+}
 let examMode = false;
 let timerInterval = null;
 let timerRemaining = 25;
@@ -1436,6 +1591,7 @@ function renderCluster() {
     block.className = "q-block" + (isGraded ? " graded" : "");
 
     const selected = sessionSelections[q.num];
+    const showVi = !!translatedQuestions[q.num];
     let optsHtml = "";
     q.options.forEach((optText, optIdx) => {
       let cls = "opt-item";
@@ -1445,26 +1601,57 @@ function renderCluster() {
       } else if (selected === optIdx) {
         cls += " selected";
       }
+      const optViText = (showVi && q.optionsVi && q.optionsVi[optIdx]) ? `<span class="opt-vi-sub">${q.optionsVi[optIdx]}</span>` : "";
       optsHtml += `
         <div class="${cls}" data-q="${q.num}" data-opt="${optIdx}">
           <span class="opt-letter">${letters[optIdx]}</span>
-          <span class="opt-text">${optText}</span>
+          <span class="opt-content">
+            <span class="opt-text">${optText}</span>
+            ${optViText}
+          </span>
         </div>
       `;
     });
 
+    const stemViHtml = showVi
+      ? `<div class="q-vi-sub">${q.textVi || "⏳ Đang dịch sang tiếng Việt..."}</div>`
+      : "";
+
     block.innerHTML = `
       <div class="q-header">
         <span class="q-num">Câu ${q.num}</span>
-        <span class="q-tag">${q.type}</span>
+        <div class="row" style="gap:5px;">
+          <button type="button" class="btn-q-vi ${showVi ? "active" : ""}" data-vi-q="${q.num}">${showVi ? "🇻🇳 Ẩn dịch" : "🇻🇳 Dịch"}</button>
+          <span class="q-tag">${q.type}</span>
+        </div>
       </div>
-      <div class="q-text">${q.text}</div>
+      <div class="q-text">
+        <div>${q.text}</div>
+        ${stemViHtml}
+      </div>
       <div class="options-list">${optsHtml}</div>
       <div class="explain-box ${isGraded && !examMode ? "show" : ""}">
         <strong>💡 Giải thích:</strong> ${q.explain}
       </div>
     `;
     qContainer.appendChild(block);
+  });
+
+  // Bind per-question Vietnamese translation toggle
+  qContainer.querySelectorAll(".btn-q-vi").forEach(btn => {
+    btn.onclick = async (e) => {
+      e.stopPropagation();
+      const qNum = parseInt(btn.dataset.viQ, 10);
+      translatedQuestions[qNum] = !translatedQuestions[qNum];
+      renderCluster();
+      if (translatedQuestions[qNum]) {
+        const targetQ = cluster.questions.find(item => item.num === qNum);
+        if (targetQ) {
+          await ensureQuestionVi(targetQ);
+          if (translatedQuestions[qNum]) renderCluster();
+        }
+      }
+    };
   });
 
   // Bind option clicks
