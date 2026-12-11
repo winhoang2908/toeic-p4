@@ -238,11 +238,11 @@
     .player-wrap.compact-mobile {
       display: none !important;
     }
-    #yt-frame {
+    #yt-player-host, #yt-player-host iframe {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100% !important;
+      height: 100% !important;
       border: 0;
       display: block;
     }
@@ -605,14 +605,7 @@
         </div>
 
         <div class="player-wrap" id="player-wrap">
-          <iframe
-            id="yt-frame"
-            src=""
-            title="TOEIC Listening Video"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
+          <div id="yt-player-host"></div>
           <video id="local-video" controls playsinline></video>
           <div id="exam-shield" class="exam-shield">
             <div style="font-weight:700; color:var(--warning); margin-bottom:4px;">🔒 Chế độ Thi thật đang bật</div>
@@ -1294,57 +1287,71 @@ function getCurrentCluster() {
 
 let ytPlayer = null;
 let ytPlayerReady = false;
+let ytApiLoaded = false;
 let loadedVideoId = "";
-let pendingSeek = null;
+let pendingAction = null;
 
-function buildEmbedUrl(videoId, startSec = 0, autoplay = false) {
-  const params = new URLSearchParams({
-    start: Math.max(0, Math.floor(startSec)),
-    autoplay: autoplay ? "1" : "0",
-    playsinline: "1",
-    rel: "0",
-    modestbranding: "1",
-    iv_load_policy: "3",
-    enablejsapi: "1",
-    origin: window.location.origin || "https://winhoang2908.github.io"
-  });
-  return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
-}
+function createYTPlayer(videoId, startSec = 0, autoplay = false) {
+  loadedVideoId = videoId;
+  ytPlayerReady = false;
+  pendingAction = { sec: Math.max(0, Math.floor(startSec)), play: autoplay };
 
-function sendYTCommand(func, args = []) {
-  const frame = document.getElementById("yt-frame");
-  if (frame && frame.contentWindow) {
-    frame.contentWindow.postMessage(JSON.stringify({
-      event: "command",
-      func: func,
-      args: args
-    }), "*");
-  }
-}
+  const host = document.getElementById("yt-player-host");
+  if (!host) return;
+  host.innerHTML = '<div id="yt-player-inner"></div>';
 
-window.onYouTubeIframeAPIReady = function() {
-  const deck = getCurrentDeck();
-  loadedVideoId = deck.youtubeId;
-  ytPlayer = new YT.Player("yt-frame", {
+  ytPlayer = new YT.Player("yt-player-inner", {
+    videoId: videoId,
+    playerVars: {
+      start: Math.max(0, Math.floor(startSec)),
+      autoplay: autoplay ? 1 : 0,
+      playsinline: 1,
+      rel: 0,
+      modestbranding: 1,
+      iv_load_policy: 3,
+      controls: 1,
+      fs: 1
+    },
     events: {
-      onReady: function() {
+      onReady: function(e) {
         ytPlayerReady = true;
-        if (pendingSeek) {
-          ytPlayer.seekTo(pendingSeek.sec, true);
-          if (pendingSeek.play) ytPlayer.playVideo();
-          pendingSeek = null;
+        if (pendingAction) {
+          e.target.seekTo(pendingAction.sec, true);
+          if (pendingAction.play) {
+            e.target.playVideo();
+          }
+          pendingAction = null;
+        }
+      },
+      onStateChange: function(e) {
+        // When video starts playing, apply currently selected playback speed
+        if (e.data === YT.PlayerState.PLAYING) {
+          const spd = parseFloat(document.getElementById("speed-select").value) || 1;
+          if (spd !== 1 && typeof e.target.setPlaybackRate === "function") {
+            e.target.setPlaybackRate(spd);
+          }
         }
       }
     }
   });
+}
+
+window.onYouTubeIframeAPIReady = function() {
+  ytApiLoaded = true;
+  const deck = getCurrentDeck();
+  const startSec = pendingAction ? pendingAction.sec : (getCurrentCluster().startTime || 0);
+  const auto = pendingAction ? pendingAction.play : false;
+  createYTPlayer(deck.youtubeId, startSec, auto);
 };
 
 (function loadYTApiScript() {
-  if (!window.YT) {
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
+  if (window.YT && window.YT.Player) {
+    ytApiLoaded = true;
+    return;
   }
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
 })();
 
 function loadVideoAt(seconds, autoplay = true, countAsRewind = false) {
@@ -1361,26 +1368,29 @@ function loadVideoAt(seconds, autoplay = true, countAsRewind = false) {
   }
   const sec = Math.max(0, Math.floor(seconds));
   const deck = getCurrentDeck();
-  const frame = document.getElementById("yt-frame");
 
-  // Only load iframe src once per videoId — never reload iframe on seek/cluster change!
-  if (loadedVideoId !== deck.youtubeId || !frame.src || frame.src === window.location.href) {
+  if (!ytApiLoaded || !(window.YT && window.YT.Player)) {
     loadedVideoId = deck.youtubeId;
-    ytPlayerReady = false;
-    pendingSeek = { sec, play: autoplay };
-    frame.src = buildEmbedUrl(deck.youtubeId, sec, autoplay);
+    pendingAction = { sec, play: autoplay };
     return;
   }
 
-  // Instant seek + play without reloading iframe (no "Mun English" overlay, no double-tap!)
-  if (ytPlayerReady && ytPlayer && typeof ytPlayer.seekTo === "function") {
+  if (!ytPlayer || loadedVideoId !== deck.youtubeId) {
+    createYTPlayer(deck.youtubeId, sec, autoplay);
+    return;
+  }
+
+  if (ytPlayerReady && typeof ytPlayer.seekTo === "function") {
     ytPlayer.seekTo(sec, true);
     if (autoplay && typeof ytPlayer.playVideo === "function") {
       ytPlayer.playVideo();
+      // Retry playVideo right after seek buffer settles so iOS Safari never pauses on seek
+      setTimeout(() => {
+        if (ytPlayer && typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+      }, 220);
     }
   } else {
-    sendYTCommand("seekTo", [sec, true]);
-    if (autoplay) sendYTCommand("playVideo", []);
+    pendingAction = { sec, play: autoplay };
   }
 }
 
@@ -1717,13 +1727,9 @@ document.getElementById("deck-select").onchange = (e) => {
 };
 
 document.getElementById("speed-select").onchange = (e) => {
-  const frame = document.getElementById("yt-frame");
-  if (frame && frame.contentWindow) {
-    frame.contentWindow.postMessage(JSON.stringify({
-      event: "command",
-      func: "setPlaybackRate",
-      args: [parseFloat(e.target.value) || 1]
-    }), "*");
+  const spd = parseFloat(e.target.value) || 1;
+  if (ytPlayerReady && ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+    ytPlayer.setPlaybackRate(spd);
   }
 };
 
