@@ -638,7 +638,7 @@
           <span id="cluster-heading">Cụm câu hỏi</span>
           <div class="row">
             <button class="btn btn-sm" id="btn-toggle-kw">🖍 Từ khóa: Bật</button>
-            <button class="btn btn-sm" id="btn-toggle-script">📄 Script</button>
+            
           </div>
         </div>
 
@@ -1292,6 +1292,11 @@ function getCurrentCluster() {
   return deck.clusters[currentClusterIdx] || deck.clusters[0];
 }
 
+let ytPlayer = null;
+let ytPlayerReady = false;
+let loadedVideoId = "";
+let pendingSeek = null;
+
 function buildEmbedUrl(videoId, startSec = 0, autoplay = false) {
   const params = new URLSearchParams({
     start: Math.max(0, Math.floor(startSec)),
@@ -1299,10 +1304,48 @@ function buildEmbedUrl(videoId, startSec = 0, autoplay = false) {
     playsinline: "1",
     rel: "0",
     modestbranding: "1",
-    enablejsapi: "1"
+    iv_load_policy: "3",
+    enablejsapi: "1",
+    origin: window.location.origin || "https://winhoang2908.github.io"
   });
   return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
 }
+
+function sendYTCommand(func, args = []) {
+  const frame = document.getElementById("yt-frame");
+  if (frame && frame.contentWindow) {
+    frame.contentWindow.postMessage(JSON.stringify({
+      event: "command",
+      func: func,
+      args: args
+    }), "*");
+  }
+}
+
+window.onYouTubeIframeAPIReady = function() {
+  const deck = getCurrentDeck();
+  loadedVideoId = deck.youtubeId;
+  ytPlayer = new YT.Player("yt-frame", {
+    events: {
+      onReady: function() {
+        ytPlayerReady = true;
+        if (pendingSeek) {
+          ytPlayer.seekTo(pendingSeek.sec, true);
+          if (pendingSeek.play) ytPlayer.playVideo();
+          pendingSeek = null;
+        }
+      }
+    }
+  });
+};
+
+(function loadYTApiScript() {
+  if (!window.YT) {
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  }
+})();
 
 function loadVideoAt(seconds, autoplay = true, countAsRewind = false) {
   if (examMode && countAsRewind) {
@@ -1316,9 +1359,29 @@ function loadVideoAt(seconds, autoplay = true, countAsRewind = false) {
       sessionTelemetry[q.num].rewinds += 1;
     });
   }
+  const sec = Math.max(0, Math.floor(seconds));
   const deck = getCurrentDeck();
   const frame = document.getElementById("yt-frame");
-  frame.src = buildEmbedUrl(deck.youtubeId, seconds, autoplay);
+
+  // Only load iframe src once per videoId — never reload iframe on seek/cluster change!
+  if (loadedVideoId !== deck.youtubeId || !frame.src || frame.src === window.location.href) {
+    loadedVideoId = deck.youtubeId;
+    ytPlayerReady = false;
+    pendingSeek = { sec, play: autoplay };
+    frame.src = buildEmbedUrl(deck.youtubeId, sec, autoplay);
+    return;
+  }
+
+  // Instant seek + play without reloading iframe (no "Mun English" overlay, no double-tap!)
+  if (ytPlayerReady && ytPlayer && typeof ytPlayer.seekTo === "function") {
+    ytPlayer.seekTo(sec, true);
+    if (autoplay && typeof ytPlayer.playVideo === "function") {
+      ytPlayer.playVideo();
+    }
+  } else {
+    sendYTCommand("seekTo", [sec, true]);
+    if (autoplay) sendYTCommand("playVideo", []);
+  }
 }
 
 /* ==========================================================================
@@ -1355,7 +1418,7 @@ function renderCluster() {
     btn.onclick = () => {
       currentClusterIdx = idx;
       renderCluster();
-      loadVideoAt(c.startTime || 0, false, false);
+      loadVideoAt(c.startTime || 0, true, false);
     };
     pillsEl.appendChild(btn);
   });
@@ -1810,7 +1873,7 @@ document.getElementById("btn-prev-cluster").onclick = () => {
   if (currentClusterIdx > 0) {
     currentClusterIdx -= 1;
     renderCluster();
-    loadVideoAt(getCurrentCluster().startTime || 0, false, false);
+    loadVideoAt(getCurrentCluster().startTime || 0, true, false);
   }
 };
 document.getElementById("btn-next-cluster").onclick = () => {
@@ -1818,7 +1881,7 @@ document.getElementById("btn-next-cluster").onclick = () => {
   if (currentClusterIdx < deck.clusters.length - 1) {
     currentClusterIdx += 1;
     renderCluster();
-    loadVideoAt(getCurrentCluster().startTime || 0, false, false);
+    loadVideoAt(getCurrentCluster().startTime || 0, true, false);
   }
 };
 document.getElementById("btn-reset-cluster").onclick = () => {
