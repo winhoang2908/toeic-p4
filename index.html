@@ -225,31 +225,24 @@
     .btn-warning { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
     .btn-sm { padding: 5px 8px; font-size: 0.78rem; min-height: 32px; }
 
-    /* Large, clear default video frame on mobile + clean collapse toggle */
+    /* Large, unclipped 16:9 video frame so slides/graphics are clearly readable */
     .player-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 290px;
       background: #000;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
-      transition: max-height 0.22s ease, opacity 0.2s ease;
     }
     .player-wrap.compact-mobile {
-      max-height: 0 !important;
-      border: 0 !important;
-      opacity: 0;
-      pointer-events: none;
+      display: none !important;
     }
-    /* Shift iframe up slightly so YouTube's top channel name & video title bar stay hidden outside overflow */
     #yt-frame {
       position: absolute;
-      top: -54px;
-      left: 0;
+      inset: 0;
       width: 100%;
-      height: calc(100% + 54px);
+      height: 100%;
       border: 0;
       display: block;
     }
@@ -592,7 +585,7 @@
   <section id="tab-practice" class="grid-main">
     <!-- Left / Top Sticky Player -->
     <div class="sticky-col">
-      <div class="card">
+      <div class="card" style="padding:8px;">
         <div class="card-title">
           <span style="font-size:0.84rem;">🎧 Bộ đề</span>
           <div class="row">
@@ -627,12 +620,13 @@
           </div>
         </div>
 
-        <!-- Transport Controls with -10s and -5s -->
-        <div class="row" style="margin-top:8px; justify-content:space-between;">
-          <button class="btn btn-sm btn-primary" id="btn-play-cluster" style="flex:1.2;">▶ Nghe cụm</button>
-          <button class="btn btn-sm" id="btn-rewind-10">↺ -10s</button>
-          <button class="btn btn-sm" id="btn-rewind-5">↺ -5s</button>
+        <!-- Transport Controls: Nghe cụm, -10s, -5s, Đáp án, Dịch nghĩa -->
+        <div class="row" style="margin-top:8px; justify-content:space-between; gap:5px;">
+          <button class="btn btn-sm btn-primary" id="btn-play-cluster" style="flex:1.1;">▶ Nghe</button>
+          <button class="btn btn-sm" id="btn-rewind-10">-10s</button>
+          <button class="btn btn-sm" id="btn-rewind-5">-5s</button>
           <button class="btn btn-sm btn-warning" id="btn-jump-answer" style="flex:1.1;">🎯 Đáp án</button>
+          <button class="btn btn-sm" id="btn-jump-translate" style="flex:1.1; background:rgba(168,85,247,0.2); border-color:rgba(168,85,247,0.5); color:#e9d5ff;">🌐 Dịch</button>
         </div>
       </div>
     </div>
@@ -755,6 +749,7 @@ const DEFAULT_DECKS = [
         label: "Câu 71–73",
         startTime: 32,
         answerTime: 989,
+        translateTime: 1933,
         scriptEn: "Good morning, this is Jeffrey Morgan in the weather room with your hourly weather update. We will have more <u>unseasonably warm weather</u> today. We can expect sunny skies with temperatures approaching almost 17 degrees Celsius in some parts. The National Weather Bureau said the high-pressure system flowing from the Pacific Ocean is keeping us from winter rains and winds. Things are likely to change from next week, though. The high-pressure system will begin to <u>break down from Monday afternoon</u>, and the high temperature should <u>drop down to below 10 degrees</u>, which is the average at this time of the year. It is 5:00 now and we will have the next weather report in <u>exactly one hour</u> along with hourly traffic updates.",
         scriptVi: "Chào buổi sáng, tôi là Jeffrey Morgan tại phòng dự báo thời tiết với bản tin cập nhật hàng giờ. Hôm nay trời tiếp tục ấm áp bất thường với bầu trời nắng ráo và nhiệt độ chạm ngưỡng gần 17°C ở một số khu vực. Cục Khí tượng Quốc gia cho biết hệ thống áp cao từ Thái Bình Dương đang ngăn mưa và gió mùa đông. Tuy nhiên thời tiết sẽ thay đổi từ tuần tới: hệ thống áp cao sẽ suy yếu từ chiều thứ Hai và nhiệt độ cao nhất sẽ giảm xuống dưới 10 độ — mức trung bình vào thời điểm này trong năm. Bây giờ là 5 giờ và bản tin thời tiết tiếp theo sẽ phát sóng sau đúng 1 tiếng nữa cùng bản tin giao thông hàng giờ.",
         questions: [
@@ -804,6 +799,7 @@ const DEFAULT_DECKS = [
         label: "Câu 74–76",
         startTime: 118,
         answerTime: 1078,
+        translateTime: 2019,
         scriptEn: "The Oasis Art Supplies is pleased to announce the opening of its newest store in Grover City. Like all of our other stores, we guarantee that our new location will sell quality art materials at the lowest prices. To celebrate the grand opening, we are hosting a special contest this Saturday. You can submit any kind of art you made, and visitors to the store will vote on their three favorites. The lucky winners will receive <u>$500 of art supplies</u> from our store. For <u>complete schedules for the contest and other activities</u> that we have planned for the day, please visit our website at www.artoasis.com.",
         scriptVi: "Oasis Art Supplies hân hạnh thông báo khai trương cửa hàng mới nhất tại Grover City. Như mọi chi nhánh khác, chúng tôi cam kết bán họa cụ chất lượng với giá thấp nhất. Để mừng khai trương, chúng tôi tổ chức cuộc thi đặc biệt vào thứ Bảy này. Bạn có thể gửi bất kỳ tác phẩm nghệ thuật nào tự làm và khách tham quan sẽ bình chọn 3 tác phẩm yêu thích nhất. Người thắng cuộc may mắn sẽ nhận được gói họa cụ trị giá 500 đô la. Để xem lịch trình đầy đủ của cuộc thi và các hoạt động khác trong ngày, vui lòng truy cập website www.artoasis.com.",
         questions: [
@@ -853,6 +849,7 @@ const DEFAULT_DECKS = [
         label: "Câu 77–79",
         startTime: 205,
         answerTime: 1169,
+        translateTime: 2106,
         scriptEn: "I know you guys have a lot of work to do, so let's get started. First, I'm happy to announce that two new graphic designers will be joining our department, and if any of you can <u>help with their training next week</u>, I'd really appreciate it. Please let me know after the meeting if you're available for them next week. Next, I'd like to mention that everything is right on schedule for <u>next month's release of new stationery</u>. We've worked for the last six months to create new logos and characters for this line, and the <u>advertising team</u> has been working hard to make next month's launching successful. So I'd like to introduce David from the advertising department to show how it's going to be done.",
         scriptVi: "Tôi biết mọi người có nhiều việc nên chúng ta bắt đầu ngay nhé. Đầu tiên, tôi vui mừng thông báo hai nhà thiết kế đồ họa mới sẽ gia nhập phòng chúng ta, và nếu ai có thể hỗ trợ đào tạo họ vào tuần tới thì tôi rất cảm kích. Hãy báo tôi sau cuộc họp nếu bạn rảnh tuần tới. Tiếp theo, mọi thứ đang đúng tiến độ cho đợt ra mắt dòng văn phòng phẩm mới vào tháng sau. Chúng ta đã làm việc suốt 6 tháng qua để tạo logo và nhân vật mới cho dòng sản phẩm này, và đội quảng cáo cũng đang nỗ lực để buổi ra mắt tháng tới thành công. Vì vậy tôi xin giới thiệu David từ phòng quảng cáo trình bày kế hoạch triển khai.",
         questions: [
@@ -902,6 +899,7 @@ const DEFAULT_DECKS = [
         label: "Câu 80–82",
         startTime: 291,
         answerTime: 1249,
+        translateTime: 2193,
         scriptEn: "Thank you all for volunteering to be on the interview committee. My name is Ben White, personnel manager for new recruits, and I'll be in charge of conducting this year's <u>peer interview process</u>. We have over 50 candidates competing for three positions we're offering this year. From tomorrow, <u>you'll start the first round of interviews</u> where you talk to the applicants and have lunch with them. After that, you'll be given a score sheet to mark their impression and communication skills. Sometime next week, the personnel director will conduct second interviews. Now let me <u>hand out the envelopes that contain the résumés</u> of your assigned interviewees and their profiles.",
         scriptVi: "Cảm ơn tất cả các bạn đã tình nguyện tham gia hội đồng phỏng vấn. Tôi là Ben White, quản lý nhân sự tuyển dụng mới, phụ trách quy trình phỏng vấn đồng cấp năm nay. Có hơn 50 ứng viên cạnh tranh cho 3 vị trí. Từ ngày mai, các bạn sẽ bắt đầu vòng phỏng vấn đầu tiên, trò chuyện và ăn trưa cùng ứng viên. Sau đó các bạn nhận phiếu chấm điểm ấn tượng và kỹ năng giao tiếp. Tuần tới giám đốc nhân sự sẽ phỏng vấn vòng hai. Bây giờ tôi sẽ phát phong bì chứa hồ sơ và thông tin của các ứng viên được phân công cho từng bạn.",
         questions: [
@@ -951,6 +949,7 @@ const DEFAULT_DECKS = [
         label: "Câu 83–85",
         startTime: 387,
         answerTime: 1344,
+        translateTime: 2279,
         scriptEn: "Hello everyone, let me start off by making a short announcement. I'd like to remind you that we'll be doing some <u>maintenance work on our electrical system</u> this weekend. We found a potential hazard in the workplace from last week's regular system checkup and have decided to work on it. Electronic power throughout the building will be shut off at 8:00 P.M. on Friday and will be back on Sunday afternoon. To prevent any damage to your equipment, please <u>turn off your computers and other electronic devices</u> before you leave work on Friday afternoon. We're sorry to cause you any trouble, but the regular safety inspection and maintenance job are a necessary part of our company procedures for us to work safely and efficiently.",
         scriptVi: "Chào mọi người, tôi xin thông báo ngắn gọn rằng cuối tuần này tòa nhà sẽ bảo trì hệ thống điện. Chúng tôi phát hiện nguy cơ tiềm ẩn từ đợt kiểm tra định kỳ tuần trước nên quyết định xử lý ngay. Điện toàn tòa nhà sẽ ngắt từ 8 giờ tối thứ Sáu và có lại vào chiều Chủ nhật. Để tránh hư hại thiết bị, vui lòng tắt máy tính và các thiết bị điện tử trước khi ra về chiều thứ Sáu. Xin lỗi vì gây bất tiện, nhưng kiểm tra an toàn và bảo trì định kỳ là quy trình cần thiết để làm việc an toàn và hiệu quả.",
         questions: [
@@ -1000,6 +999,7 @@ const DEFAULT_DECKS = [
         label: "Câu 86–88",
         startTime: 486,
         answerTime: 1443,
+        translateTime: 2386,
         scriptEn: "Good morning everyone. Before we begin the weekly meeting, I'd like to <u>introduce our new senior vice president for overseas sales, Rachel Park</u>. As you know, we have interviewed a number of qualified applicants, and Rachel was our top choice. She has extensive experience in overseas sales. She used to work in Paris, Milan, Tokyo, and Seoul. At her last job, she was <u>in charge of managing Asian branches at AdPro</u>, our major competitor. We are thrilled that she has accepted our offer. Please welcome Ms. Park, and I hope everyone stays after the meeting to <u>say hello to Rachel and have some refreshments</u>.",
         scriptVi: "Chào buổi sáng mọi người. Trước khi bắt đầu cuộc họp tuần, tôi xin giới thiệu Phó Chủ tịch cấp cao phụ trách bán hàng quốc tế mới của chúng ta, Rachel Park. Như các bạn biết, chúng ta đã phỏng vấn nhiều ứng viên giỏi và Rachel là lựa chọn hàng đầu. Cô ấy có kinh nghiệm dày dặn về bán hàng quốc tế, từng làm việc ở Paris, Milan, Tokyo và Seoul. Ở công việc gần nhất, cô phụ trách quản lý các chi nhánh châu Á tại AdPro — đối thủ lớn của chúng ta. Hãy chào đón cô Park, và mong mọi người nán lại sau cuộc họp để chào hỏi Rachel và dùng tiệc nhẹ.",
         questions: [
@@ -1049,6 +1049,7 @@ const DEFAULT_DECKS = [
         label: "Câu 89–91",
         startTime: 566,
         answerTime: 1523,
+        translateTime: 2467,
         scriptEn: "Hello Mr. Mitchell, this is Amy Watson at General Laboratory in São Paulo. We have received your résumé for the position of mechanical engineer, and we are very impressed with it. Especially, our senior managers would like to meet with you to discuss your career at General Laboratory. Are you <u>available to visit our lab sometime next week</u>? Ideally, if you could visit us before Thursday, you could meet most of our senior engineers, since most of our engineers are really busy on Fridays. We're so excited to <u>finally meet you in person</u>. Please <u>give me a call back at 11-555-752145</u> with your preferences, and I'll take care of your flight and hotel arrangements.",
         scriptVi: "Xin chào ông Mitchell, tôi là Amy Watson từ Phòng thí nghiệm General ở São Paulo. Chúng tôi đã nhận được hồ sơ ứng tuyển vị trí kỹ sư cơ khí của ông và rất ấn tượng. Các quản lý cấp cao muốn gặp ông để trao đổi về sự nghiệp tại General Laboratory. Ông có thể đến thăm phòng thí nghiệm của chúng tôi vào tuần tới không? Lý tưởng nhất là trước thứ Năm để gặp được hầu hết các kỹ sư cấp cao vì thứ Sáu họ rất bận. Chúng tôi rất mong được trực tiếp gặp ông. Vui lòng gọi lại cho tôi theo số 11-555-752145 cho biết lịch thuận tiện và tôi sẽ lo vé máy bay cùng khách sạn.",
         questions: [
@@ -1098,6 +1099,7 @@ const DEFAULT_DECKS = [
         label: "Câu 92–94 (Biểu đồ)",
         startTime: 655,
         answerTime: 1612,
+        translateTime: 2556,
         scriptEn: "Hello, this is Dennis Wales from Brooks Industries. I'm calling about a <u>mistake on the bill</u> we received early today. We're being charged for four deliveries of materials made in August for one ton of steel pipes and two spools of copper wires. As you know, we usually get four deliveries each month, but in August our production was down for a while because of some equipment problems, so we <u>received only three deliveries—on August 5th, August 12th, and August 27th</u>. Other information on payment method and order quantity on these dates is correct, but the incorrect charge for another delivery must be erased from our account. Can you please <u>send us a corrected statement</u> as soon as possible?",
         scriptVi: "Xin chào, tôi là Dennis Wales từ Brooks Industries. Tôi gọi về một sai sót trên hóa đơn nhận được sáng nay. Chúng tôi bị tính tiền 4 chuyến giao vật tư trong tháng 8 gồm 1 tấn ống thép và 2 cuộn dây đồng. Như bạn biết, thường mỗi tháng chúng tôi nhận 4 chuyến, nhưng tháng 8 nhà máy tạm dừng vì sự cố thiết bị nên chỉ nhận 3 chuyến vào ngày 5/8, 12/8 và 27/8. Các thông tin khác đều đúng, nhưng khoản phí sai cho chuyến giao còn lại phải được xóa khỏi tài khoản. Vui lòng gửi lại bảng sao kê đã chỉnh sửa sớm nhất có thể.",
         questions: [
@@ -1147,6 +1149,7 @@ const DEFAULT_DECKS = [
         label: "Câu 95–97 (Vé máy bay)",
         startTime: 752,
         answerTime: 1709,
+        translateTime: 2652,
         scriptEn: "Can I have your attention please? We have an urgent announcement for all passengers for Singapore Airlines flight SL 902 leaving for Chicago in one hour. Due to the <u>congested condition of the runway</u>, the <u>departure gate for flight 902 to Chicago has been changed from 15B to 12A</u>. The departure time for this flight is 9:45 A.M., as is printed on your boarding pass. Once again, all passengers with tickets for flight SL 902 are advised to proceed to gate 12A for 9:45 departure. If you have any questions or concerns, please <u>consult with a gate agent or use one of our Information Hotline telephones</u> available at each terminal.",
         scriptVi: "Xin quý khách vui lòng chú ý. Chúng tôi có thông báo khẩn cho toàn bộ hành khách chuyến bay Singapore Airlines SL 902 đi Chicago sau 1 giờ nữa. Do đường băng bị ùn tắc, cổng khởi hành của chuyến bay 902 đi Chicago đã đổi từ 15B sang 12A. Giờ khởi hành vẫn là 9:45 sáng như in trên thẻ lên máy bay. Một lần nữa, hành khách có vé chuyến SL 902 vui lòng di chuyển đến cổng 12A. Nếu có thắc mắc, vui lòng hỏi nhân viên tại cổng hoặc dùng điện thoại Đường dây nóng Thông tin tại mỗi nhà ga.",
         questions: [
@@ -1196,6 +1199,7 @@ const DEFAULT_DECKS = [
         label: "Câu 98–100 (Lịch trình)",
         startTime: 848,
         answerTime: 1805,
+        translateTime: 2749,
         scriptEn: "Good morning everyone, and welcome to your first day at Kingsville Electronics. My name is May, and I am the sales manager of the South New York Region. I'm thrilled to have such a talented group of <u>new employees in our sales force</u>. Since you've <u>already received your company manuals</u>, we will start off today by reviewing some of the most important department procedures and policies. We will have a short break at noon, and then in the afternoon you will meet some of the senior sales representatives and other colleagues you'll work with. Oh, there is an error in your printed schedule—there will be a <u>switch in times for the last two sessions</u>. Some of the senior sales agents won't be here until 3:00, so we'll postpone it a little bit.",
         scriptVi: "Chào buổi sáng mọi người và chào mừng đến với ngày làm việc đầu tiên tại Kingsville Electronics. Tôi là May, quản lý kinh doanh khu vực Nam New York. Tôi rất vui khi có đội ngũ nhân viên kinh doanh mới tài năng như các bạn. Vì các bạn đã nhận sổ tay công ty rồi, hôm nay chúng ta sẽ bắt đầu bằng việc rà soát các quy trình và chính sách quan trọng của phòng. Chúng ta nghỉ trưa ngắn và buổi chiều sẽ gặp các đại diện bán hàng cấp cao cùng đồng nghiệp. À, lịch in sẵn có một lỗi nhỏ — hai phần cuối sẽ đổi giờ cho nhau vì một số nhân viên kinh doanh cấp cao 3 giờ mới có mặt nên chúng ta dời lại một chút.",
         questions: [
@@ -1784,6 +1788,17 @@ document.getElementById("btn-rewind-5").onclick = () => {
 document.getElementById("btn-jump-answer").onclick = () => {
   const c = getCurrentCluster();
   loadVideoAt(c.answerTime || c.startTime, true, false);
+};
+document.getElementById("btn-jump-translate").onclick = () => {
+  const c = getCurrentCluster();
+  if (c.translateTime) {
+    loadVideoAt(c.translateTime, true, false);
+  }
+  if (!examMode) {
+    const sc = document.getElementById("script-container");
+    sc.classList.add("show");
+    sc.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 };
 
 // Toggle Keywords & Script
