@@ -225,21 +225,17 @@
     .btn-warning { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
     .btn-sm { padding: 5px 8px; font-size: 0.78rem; min-height: 32px; }
 
-    /* Clean Distraction-Free Player (masks top channel/title bar & supports zoom) */
+    /* Large, clear default video frame on mobile + clean collapse toggle */
     .player-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 8.5;
-      max-height: 190px;
+      aspect-ratio: 16 / 9;
+      max-height: 290px;
       background: #000;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
       transition: max-height 0.22s ease, opacity 0.2s ease;
-    }
-    .player-wrap.zoomed {
-      max-height: 340px;
-      aspect-ratio: 16 / 10;
     }
     .player-wrap.compact-mobile {
       max-height: 0 !important;
@@ -600,12 +596,8 @@
         <div class="card-title">
           <span style="font-size:0.84rem;">🎧 Bộ đề</span>
           <div class="row">
-            <label class="row" style="font-size:0.75rem; cursor:pointer;">
-              <input type="checkbox" id="exam-mode-toggle" />
-              <span>Thi thật</span>
-            </label>
-            <button class="btn btn-sm" id="btn-zoom-video" title="Phóng to / thu nhỏ khung đề trên video">🔍 Phóng to</button>
-            <button class="btn btn-sm" id="btn-toggle-compact" title="Ẩn/hiện khung video">🎬 Ẩn video</button>
+            <button class="btn btn-sm" id="btn-anti-spoiler" title="Che khung video chống lộ đáp án">🛡 Chống che</button>
+            <button class="btn btn-sm" id="btn-toggle-compact" title="Thu gọn / mở rộng khung video">▲ Thu gọn</button>
           </div>
         </div>
 
@@ -1470,7 +1462,7 @@ function gradeCurrentCluster() {
 
   if (examMode) {
     examMode = false;
-    document.getElementById("exam-mode-toggle").checked = false;
+    document.getElementById("btn-anti-spoiler").classList.remove("btn-warning");
     document.getElementById("exam-shield").classList.remove("active");
   }
   renderCluster();
@@ -1671,9 +1663,10 @@ document.getElementById("speed-select").onchange = (e) => {
   }
 };
 
-document.getElementById("exam-mode-toggle").onchange = (e) => {
-  examMode = e.target.checked;
+document.getElementById("btn-anti-spoiler").onclick = (e) => {
+  examMode = !examMode;
   document.getElementById("exam-shield").classList.toggle("active", examMode);
+  e.target.classList.toggle("btn-warning", examMode);
   if (examMode) {
     document.getElementById("script-container").classList.remove("show");
   }
@@ -1685,7 +1678,7 @@ let compactMobile = false;
 document.getElementById("btn-toggle-compact").onclick = (e) => {
   compactMobile = !compactMobile;
   document.getElementById("player-wrap").classList.toggle("compact-mobile", compactMobile);
-  e.target.textContent = compactMobile ? "🎬 Hiện video" : "🎬 Ẩn video";
+  e.target.textContent = compactMobile ? "▼ Mở rộng" : "▲ Thu gọn";
 };
 
 // Pre-read timer
@@ -1743,13 +1736,7 @@ document.getElementById("btn-rewind-5").onclick = () => {
   loadVideoAt(target, true, true);
 };
 
-// Zoom video toggle
-let videoZoomed = false;
-document.getElementById("btn-zoom-video").onclick = (e) => {
-  videoZoomed = !videoZoomed;
-  document.getElementById("player-wrap").classList.toggle("zoomed", videoZoomed);
-  e.target.textContent = videoZoomed ? "🔎 Thu nhỏ" : "🔍 Phóng to";
-};
+
 
 // Draggable floating timer (Touch & Mouse)
 (function initDraggableTimer() {
