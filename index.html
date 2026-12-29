@@ -556,6 +556,93 @@
       background: rgba(245, 158, 11, 0.2);
       color: #fde68a;
     }
+
+    /* ===== EXAM PRESSURE & TELEMETRY BAR ===== */
+    .exam-bar {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(99, 102, 241, 0.14));
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .exam-bar.active-exam {
+      border-color: #f43f5e;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.22);
+    }
+    .exam-status {
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .exam-timer-pill {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-strong);
+      color: #fda4af;
+    }
+    .exam-timer-pill.prep { color: #fde68a; border-color: var(--amber); }
+    .exam-timer-pill.urgent { color: #fff; background: var(--red); border-color: var(--red); }
+    .tele-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .tele-chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tele-chip b { color: var(--text); }
+    .tele-chip.warn b { color: var(--amber); }
+    .tele-chip.danger b { color: var(--red); }
+    .btn-sm:disabled, .mode-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+    .coach-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin: 12px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .coach-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .coach-mini {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      flex: 1 1 46%;
+    }
   </style>
 </head>
 <body class="size-lg">
@@ -613,19 +700,23 @@
       </div>
 
       <div class="mode-grid">
-        <button class="mode-btn m-listen" onclick="seekMode('listen')">🎧 Nghe cụm này<span id="tListen">00:00</span></button>
-        <button class="mode-btn m-under" onclick="seekMode('under')">🖍️ Đáp án / Gạch chân<span id="tUnder">00:00</span></button>
-        <button class="mode-btn m-trans" onclick="seekMode('trans')">🇻🇳 Dịch nghĩa<span id="tTrans">00:00</span></button>
+        <button class="mode-btn m-listen" id="btnModeListen" onclick="seekMode('listen')">🎧 Nghe cụm này<span id="tListen">00:00</span></button>
+        <button class="mode-btn m-under" id="btnModeUnder" onclick="seekMode('under')">🖍️ Đáp án / Gạch chân<span id="tUnder">00:00</span></button>
+        <button class="mode-btn m-trans" id="btnModeTrans" onclick="seekMode('trans')">🇻🇳 Dịch nghĩa<span id="tTrans">00:00</span></button>
       </div>
       <div class="seek-row">
-        <button class="btn-sm" onclick="seekOffset(-10)">↺ -10s</button>
-        <button class="btn-sm" onclick="seekOffset(-5)">↺ -5s</button>
+        <button class="btn-sm" id="btnBack10" onclick="seekOffset(-10)">↺ -10s</button>
+        <button class="btn-sm" id="btnBack5" onclick="seekOffset(-5)">↺ -5s</button>
         <button class="btn-sm btn-primary" onclick="sendYT('playVideo')">▶ Phát</button>
         <button class="btn-sm" onclick="sendYT('pauseVideo')">⏸ Dừng</button>
-        <button class="btn-sm" onclick="seekOffset(5)">+5s ↻</button>
-        <a id="ytDeepLink" class="btn-sm pip-link" href="#" target="_blank" rel="noopener">📺 PiP</a>
+        <button class="btn-sm" id="btnFwd5" onclick="seekOffset(5)">+5s ↻</button>
+        <a id="ytDeepLink" class="btn-sm pip-link" href="#" target="_blank">📺 PiP</a>
       </div>
+      <div class="tele-strip" id="teleStrip"></div>
     </div>
+
+    <!-- THANH THI THẬT & GIỚI HẠN ÁP LỰC PHÒNG THI -->
+    <div class="exam-bar" id="examBar"></div>
 
     <div class="quiz-grid-wrap" id="quizArea"></div>
   </div>
@@ -1187,13 +1278,23 @@
       activeDeckId: "ep6_p4",
       progress: {},
       streak: { count: 0, lastDate: "", history: [] },
-      playerSize: "lg"
+      playerSize: "lg",
+      examMode: false,
+      rewindLimit: 2
     };
+    if (typeof store.examMode !== "boolean") store.examMode = false;
+    if (typeof store.rewindLimit !== "number") store.rewindLimit = 2;
 
     let vidHidden = false;
     let currentOffset = 0;
     let timerInterval = null;
     let timerLeft = 25;
+
+    // Exam Simulation runtime state (per active cluster session)
+    let examPhase = "idle"; // idle | prep | listening | finished
+    let examClock = 0;
+    let examTicker = null;
+    let clusterTickTimer = null;
 
     function saveStore() {
       try {
@@ -1300,6 +1401,11 @@
 
     function openAIAnalysis() {
       let totalAnswered = 0, totalCorrect = 0;
+      let realWeightedSum = 0;
+      let totalRewinds = 0, totalTransPre = 0, totalTransPost = 0, totalUnderPre = 0;
+      let totalTimeSec = 0, submittedClusters = 0, examClusters = 0;
+      const weakClusters = [];
+
       const byPart = { P2: { a: 0, c: 0 }, P3: { a: 0, c: 0 }, P4: { a: 0, c: 0 } };
       const byTag = {
         detail: { label: "Nghe chi tiết & Paraphrase", a: 0, c: 0 },
@@ -1313,47 +1419,109 @@
         const prog = store.progress[deck.id];
         if (!prog || !prog.submitted) return;
         const pKey = deck.part || "P4";
-        deck.clusters.forEach(c => {
+        deck.clusters.forEach((c, cIdx) => {
           if (!prog.submitted[c.id]) return;
+          submittedClusters++;
+          const st = (prog.stats && prog.stats[c.id]) ? prog.stats[c.id] : { rewinds: 0, transPre: 0, transPost: 0, underPre: 0, timeSec: 0, examDone: false };
+          totalRewinds += (st.rewinds || 0);
+          totalTransPre += (st.transPre || 0);
+          totalTransPost += (st.transPost || 0);
+          totalUnderPre += (st.underPre || 0);
+          totalTimeSec += (st.timeSec || 0);
+          if (st.examDone) examClusters++;
+
+          // Tính hệ số tin cậy thực lực phòng thi của cụm này
+          let reliability = 1.0;
+          if (!st.examDone) reliability *= 0.90;
+          reliability -= Math.min(0.45, (st.rewinds || 0) * 0.15);
+          if ((st.transPre || 0) > 0) reliability -= 0.40;
+          if ((st.underPre || 0) > 0) reliability -= 0.30;
+          reliability = Math.max(0.2, reliability);
+
           const tag = c.tag || "detail";
+          let clusterCorrect = 0, clusterTotal = 0;
           c.questions.forEach(q => {
             if (prog.ans[q.num] === undefined) return;
             totalAnswered++;
+            clusterTotal++;
             if (byPart[pKey]) byPart[pKey].a++;
             if (byTag[tag]) byTag[tag].a++;
             if (prog.ans[q.num] === q.ans) {
               totalCorrect++;
+              clusterCorrect++;
+              realWeightedSum += reliability;
               if (byPart[pKey]) byPart[pKey].c++;
               if (byTag[tag]) byTag[tag].c++;
             }
           });
+
+          if (clusterTotal > 0 && (clusterCorrect < clusterTotal || (st.rewinds || 0) >= 2 || (st.transPre || 0) > 0)) {
+            const penaltyScore = (clusterTotal - clusterCorrect) * 3 + (st.rewinds || 0) + (st.transPre || 0) * 2;
+            weakClusters.push({
+              deckId: deck.id,
+              deckTitle: deck.title,
+              cIdx,
+              cId: c.id,
+              topic: c.topic,
+              correct: clusterCorrect,
+              total: clusterTotal,
+              rewinds: st.rewinds || 0,
+              transPre: st.transPre || 0,
+              penaltyScore
+            });
+          }
         });
       });
 
-      const acc = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
-      const estListening = totalAnswered > 0 ? Math.min(495, Math.max(150, Math.round(120 + (acc / 100) * 375))) : 0;
+      weakClusters.sort((a, b) => b.penaltyScore - a.penaltyScore);
+
+      const rawAcc = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+      const realAcc = totalAnswered > 0 ? Math.round((realWeightedSum / totalAnswered) * 100) : 0;
+      const estRealListening = totalAnswered > 0 ? Math.min(495, Math.max(140, Math.round(115 + (realAcc / 100) * 380))) : 0;
+
+      const avgRewind = submittedClusters > 0 ? (totalRewinds / submittedClusters).toFixed(1) : "0.0";
+      const avgTime = submittedClusters > 0 ? Math.round(totalTimeSec / submittedClusters) : 0;
 
       let cefr = "Chưa đủ dữ liệu";
-      let verdict = "Hãy làm ít nhất 2–3 cụm câu hỏi và bấm <b>Chấm điểm</b> để AI phân tích chính xác năng lực B2+ của bạn nhé!";
+      let verdict = "Hãy làm ít nhất 1–2 cụm và bấm <b>Chấm điểm</b> (khuyên bật <b>🎯 Thi Thật</b>) để Coach B2+ đo chính xác năng lực phòng thi của Win!";
       let badgeColor = "#94a3b8";
 
       if (totalAnswered >= 3) {
-        if (acc >= 85) {
-          cefr = "ĐẠT CHUẨN B2+ / C1 (420–495 Listening)";
-          verdict = "✅ <b>Chúc mừng Win!</b> Tỷ lệ chính xác ≥ 85% chứng tỏ bạn đã vượt ngưỡng B2+ (chuẩn đầu ra Kỹ sư VKU ~400+ Listening). Giữ phong độ này và luyện thêm tốc độ đọc trước 20s để khóa chặt điểm số khi thi thật.";
+        if (realAcc >= 82) {
+          cefr = "VỮNG CHUẨN B2+ / C1 PHÒNG THI (425–495 Listening)";
+          verdict = "✅ <b>Tuyệt vời Win!</b> Không chỉ đúng cao (" + rawAcc + "%) mà thực lực không tua/không dịch trước đạt <b>" + realAcc + "%</b>. Tâm lý và tốc độ của bạn đã đủ tự tin vào phòng thi thật.";
           badgeColor = "#10b981";
-        } else if (acc >= 75) {
-          cefr = "CHẠM NGƯỠNG B2 / B2+ (385–420 Listening)";
-          verdict = "🔥 <b>Rất sát mục tiêu B2+!</b> Bạn đã nghe nắm ý chính tốt (75–84%). Chỉ cần giảm sai sót ở các câu bẫy Paraphrase hoặc câu nhìn biểu đồ (Graphic) thêm ~2–3 câu mỗi Part là chắc chắn vượt B2+.";
+        } else if (realAcc >= 70) {
+          cefr = "SÁT NGƯỠNG B2+ (380–420 Listening)";
+          verdict = "🔥 <b>Điểm thô " + rawAcc + "% nhưng Thực lực phòng thi là " + realAcc + "%</b>. Khoảng chênh lệch này do bạn còn phụ thuộc vào tua lại hoặc thời gian xử lý còn chậm. Hãy bật <b>🎯 Thi Thật</b> để ép phản xạ 1 lượt ăn ngay!";
           badgeColor = "#38bdf8";
-        } else if (acc >= 60) {
-          cefr = "TRÌNH ĐỘ B1+ (310–380 Listening)";
-          verdict = "⚡ <b>Nền tảng B1+ khá ổn, cần bứt tốc lên B2+:</b> Bạn nghe được từ khóa rời rạc nhưng dễ mất nhịp ở câu dài hoặc bẫy đồng âm. Hãy dùng nút <b>🖍️ Đáp án / Gạch chân</b> nghe lại 2 lần mỗi cụm sai và ép đồng hồ đọc trước xuống 25s.";
+        } else if (realAcc >= 55) {
+          cefr = "TRÌNH ĐỘ B1+ / DỄ BỊ NGỢP PHÒNG THI (300–375)";
+          verdict = "⚡ <b>Cảnh báo bẫy tâm lý:</b> Điểm làm tự do (" + rawAcc + "%) cao hơn thực lực nghe 1 lần (" + realAcc + "%). Khi vào phòng thi không được tua lại, bạn rất dễ bị trôi câu. Cần luyện ngay quy tắc <b>20s quét Wh-word</b> + <b>Giới hạn tối đa 1 lần tua</b>.";
           badgeColor = "#f59e0b";
         } else {
-          cefr = "TRÌNH ĐỘ A2–B1 (< 310 Listening)";
-          verdict = "🎯 <b>Cần củng cố từ vựng & phản xạ cụm từ:</b> Đừng vội làm đề mới liên tục. Hãy làm kỹ từng cụm 3 câu, đọc bản dịch song ngữ và nghe nhại (shadowing) theo đoạn gạch chân để quen tốc độ nối âm bản xứ.";
+          cefr = "NỀN TẢNG A2–B1 (< 300 Listening)";
+          verdict = "🎯 <b>Ưu tiên nghe bắt từ khóa cốt lõi:</b> Đừng bấm Dịch nghĩa trước khi nộp bài. Hãy nghe 1 lượt chọn đại theo phản xạ, nộp xong mới mở <b>🖍️ Gạch chân</b> và <b>🇻🇳 Dịch nghĩa</b> để nhại theo (shadowing).";
           badgeColor = "#ef4444";
+        }
+      }
+
+      // Chẩn đoán hành vi phòng thi
+      const diagNotes = [];
+      if (submittedClusters > 0) {
+        if (parseFloat(avgRewind) >= 1.5) {
+          diagNotes.push("⚠️ <b>Nghiện tua lại (" + avgRewind + " lần/cụm):</b> Trong phòng thi băng chỉ chạy 1 lần. Mỗi lần tua lại khi luyện đang tạo cảm giác 'nghe được ảo'. Hãy đặt <b>Giới hạn tua = 1</b> hoặc bật <b>🎯 Thi Thật</b>.");
+        } else if (totalRewinds === 0 && examClusters > 0) {
+          diagNotes.push("💎 <b>Kỷ luật thép (0 lần tua lại):</b> Bạn đang rèn đúng phản xạ nghe 1 lần như phòng thi thật.");
+        }
+        if (totalTransPre > 0) {
+          diagNotes.push("⚠️ <b>Mở Dịch nghĩa trước khi nộp (" + totalTransPre + " lần):</b> Mở dịch sớm khiến não không chịu giải mã âm thanh tiếng Anh.");
+        }
+        if (submittedClusters >= 2 && totalTransPost === 0) {
+          diagNotes.push("💡 <b>Chưa tận dụng chữa bài:</b> Sau khi bấm chấm điểm, hãy bấm <b>🇻🇳 Dịch nghĩa</b> cho các câu sai để hiểu bẫy Paraphrase.");
+        }
+        if (avgTime > 95) {
+          diagNotes.push("⏱️ <b>Tốc độ xử lý hơi chậm (" + avgTime + "s/cụm):</b> Cần quyết đoán chốt đáp án trong vòng 75s/cụm để không bị kéo sang cụm sau.");
         }
       }
 
@@ -1363,22 +1531,49 @@
         .sort((a, b) => a.rate - b.rate);
 
       const weakHtml = weakSpots.length
-        ? weakSpots.map(w => `<div class="tip-item"><b>${w.label}:</b> ${w.c}/${w.a} câu (${w.rate}%) ${w.rate < 75 ? "⚠️ <i>Cần ưu tiên luyện thêm dạng này</i>" : "✅ <i>Đạt chuẩn B2+</i>"}</div>`).join("")
-        : `<div class="tip-item">Chưa có dữ liệu từng dạng câu hỏi. Làm xong 1 cụm bấm <b>Chấm điểm</b> là AI sẽ tự thống kê ngay!</div>`;
+        ? weakSpots.map(w => {
+            let tact = "";
+            if (w.rate < 75) {
+              if (w.label.includes("Graphic")) tact = "<br><i>→ Chiến thuật:</i> 15s đầu quét sự khác nhau giữa 4 đáp án; băng đọc cột bên cạnh thì mắt nhảy sang cột đáp án ngay.";
+              else if (w.label.includes("Implied")) tact = "<br><i>→ Chiến thuật:</i> Bắt câu NGAY TRƯỚC và NGAY SAU câu trong ngoặc kép để nắm ý từ chối/gợi ý.";
+              else if (w.label.includes("Paraphrase")) tact = "<br><i>→ Chiến thuật:</i> Cẩn thận từ lặp y hệt trong băng (thường là bẫy); tìm động từ/danh từ đồng nghĩa.";
+              else tact = "<br><i>→ Chiến thuật:</i> Đừng nghe cả câu dài — bắt đúng Wh-word đầu câu hỏi (Who/Where/When) và phản xạ loại đáp án lặp âm.";
+            }
+            return `<div class="tip-item"><b>${w.label}:</b> ${w.c}/${w.a} câu (${w.rate}%) ${w.rate < 75 ? "⚠️ <i>Yếu</i>" + tact : "✅ <i>Đạt chuẩn B2+</i>"}</div>`;
+          }).join("")
+        : `<div class="tip-item">Chưa có dữ liệu dạng bài. Hãy làm 1 cụm và bấm <b>Chấm điểm</b> nhé!</div>`;
+
+      const topWeakBtn = weakClusters.length > 0
+        ? `<button class="btn-sm btn-primary" style="width:100%;padding:10px;margin-top:8px;" onclick="jumpToCluster('${weakClusters[0].deckId}', ${weakClusters[0].cIdx}); closeModal('aiModal');">🎯 Luyện lại ngay cụm yếu nhất: ${weakClusters[0].deckTitle} (${weakClusters[0].cId} • Đúng ${weakClusters[0].correct}/${weakClusters[0].total}, Tua ${weakClusters[0].rewinds})</button>`
+        : "";
 
       document.getElementById("aiAnalysisContent").innerHTML = `
         <div class="ai-meter">
-          <div style="font-size:12px;color:var(--muted);">Đánh giá tổng hợp (${totalCorrect}/${totalAnswered} câu đã làm):</div>
-          <div style="font-size:16px;font-weight:800;color:${badgeColor};margin:4px 0;">${cefr}</div>
+          <div style="font-size:12px;color:var(--muted);">Phân tích thực lực (${totalCorrect}/${totalAnswered} câu • ${submittedClusters} cụm đã chấm):</div>
+          <div style="font-size:15.5px;font-weight:800;color:${badgeColor};margin:4px 0;">${cefr}</div>
           <div style="font-size:13px;">${verdict}</div>
           <div class="ai-grid">
-            <div class="ai-stat"><div style="font-size:11px;color:var(--muted);">Độ chính xác</div><b>${acc}%</b></div>
-            <div class="ai-stat"><div style="font-size:11px;color:var(--muted);">Ước tính điểm</div><b>${totalAnswered >= 3 ? estListening + "/495" : "--"}</b></div>
-            <div class="ai-stat"><div style="font-size:11px;color:var(--muted);">Mục tiêu B2+</div><b>≥ 80%</b></div>
+            <div class="ai-stat"><div style="font-size:11px;color:var(--muted);">Đúng thô</div><b>${rawAcc}%</b></div>
+            <div class="ai-stat"><div style="font-size:11px;color:var(--muted);">Thực lực Thi</div><b style="color:${badgeColor}">${realAcc}%</b></div>
+            <div class="ai-stat"><div style="font-size:11px;color:var(--muted);">Ước tính thật</div><b>${totalAnswered >= 3 ? estRealListening + "/495" : "--"}</b></div>
+          </div>
+          <div class="coach-badge-row">
+            <div class="coach-mini">🎯 Thi Thật: <b>${examClusters}/${submittedClusters}</b> cụm</div>
+            <div class="coach-mini">↺ Tua lúc làm: <b>${totalRewinds}</b> lần (${avgRewind}/cụm)</div>
+            <div class="coach-mini">🇻🇳 Dịch nghĩa: <b>${totalTransPre}</b> trước nộp • <b>${totalTransPost}</b> chữa</div>
+            <div class="coach-mini">⏱️ Tốc độ TB: <b>${avgTime > 0 ? avgTime + "s/cụm" : "--"}</b></div>
           </div>
         </div>
-        <div style="font-size:13px;font-weight:700;margin-top:8px;">📊 Phân tích điểm mạnh / điểm yếu theo dạng bài:</div>
+        ${diagNotes.length ? `<div class="coach-section-title">🩺 Chẩn đoán thói quen phòng thi</div>${diagNotes.map(n => `<div class="tip-item">${n}</div>`).join("")}` : ""}
+        <div class="coach-section-title">📊 Điểm mạnh / yếu theo dạng câu hỏi</div>
         ${weakHtml}
+        ${topWeakBtn}
+        <div class="coach-section-title">🛡️ Phác đồ chống áp lực phòng thi (B2+ Protocol)</div>
+        <div class="tip-item">
+          <b>1. Quy tắc 20 giây quét đề:</b> Đọc lướt 3 câu hỏi trước khi băng đọc câu hỏi đầu tiên — chỉ nhớ <i>Ai? Ở đâu? Làm gì?</i><br>
+          <b>2. Quy tắc 3 giây buông bỏ:</b> Lỡ 1 câu → chọn đại trong 3 giây rồi kéo mắt xuống câu kế ngay. Tuyệt đối không tiếc câu cũ làm sập cả 2 câu sau!<br>
+          <b>3. Nghe 1 lượt rồi mới chữa:</b> Bật <b>🎯 Thi Thật</b> ở thanh bên dưới để tập chịu áp lực thời gian y như phòng thi.
+        </div>
       `;
       openModal("aiModal");
     }
@@ -1553,9 +1748,18 @@
 
     function getDeckProg(deckId) {
       if (!store.progress[deckId]) {
-        store.progress[deckId] = { idx: 0, ans: {}, submitted: {} };
+        store.progress[deckId] = { idx: 0, ans: {}, submitted: {}, stats: {} };
       }
+      if (!store.progress[deckId].stats) store.progress[deckId].stats = {};
       return store.progress[deckId];
+    }
+
+    function getClusterStat(deckId, clusterId) {
+      const prog = getDeckProg(deckId);
+      if (!prog.stats[clusterId]) {
+        prog.stats[clusterId] = { rewinds: 0, transPre: 0, transPost: 0, underPre: 0, underPost: 0, timeSec: 0, examDone: false };
+      }
+      return prog.stats[clusterId];
     }
 
     function extractVideoId(url) {
@@ -1763,21 +1967,60 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       const deck = getActiveDeck();
       const prog = getDeckProg(deck.id);
       const c = deck.clusters[prog.idx];
+      const isDone = !!prog.submitted[c.id];
+      const st = getClusterStat(deck.id, c.id);
+
+      if (store.examMode && !isDone && (mode === "under" || mode === "trans")) {
+        alert("🎯 Đang ở Chế độ Thi Thật! Nghe xong và bấm Chấm điểm mới được xem Đáp án / Dịch nghĩa.");
+        return;
+      }
+
+      if (mode === "under") {
+        if (isDone) st.underPost = (st.underPost || 0) + 1;
+        else st.underPre = (st.underPre || 0) + 1;
+      } else if (mode === "trans") {
+        if (isDone) st.transPost = (st.transPost || 0) + 1;
+        else st.transPre = (st.transPre || 0) + 1;
+      } else if (mode === "listen" && !isDone && examPhase === "listening") {
+        alert("🎯 Đang nghe lượt thi thật — không thể phát lại từ đầu cụm!");
+        return;
+      }
+
       if (vidHidden) toggleVideo();
       currentOffset = c.t[mode] || 0;
       saveCurrentPosition(currentOffset);
       document.getElementById("ytDeepLink").href = `https://youtu.be/${deck.videoId}?t=${currentOffset}`;
       sendYT("seekTo", [currentOffset, true]);
       sendYT("playVideo");
+      renderTelemetry();
     }
 
     function seekOffset(delta) {
       const deck = getActiveDeck();
+      const prog = getDeckProg(deck.id);
+      const c = deck.clusters[prog.idx];
+      const isDone = !!prog.submitted[c.id];
+      const st = getClusterStat(deck.id, c.id);
+
+      if (delta < 0 && !isDone) {
+        if (store.examMode) {
+          alert("🎯 Chế độ Thi Thật: Không được tua lùi! Hãy áp dụng quy tắc 3 giây bỏ qua nếu lỡ câu.");
+          return;
+        }
+        if (store.rewindLimit >= 0 && (st.rewinds || 0) >= store.rewindLimit) {
+          alert(`⛔ Đã hết lượt tua lùi (${store.rewindLimit}/${store.rewindLimit} lần cho cụm này). Hãy chọn đáp án tốt nhất rồi bấm Chấm điểm!`);
+          return;
+        }
+        st.rewinds = (st.rewinds || 0) + 1;
+        saveStore();
+      }
+
       currentOffset = Math.max(0, currentOffset + delta);
       saveCurrentPosition(currentOffset);
       document.getElementById("ytDeepLink").href = `https://youtu.be/${deck.videoId}?t=${currentOffset}`;
       sendYT("seekTo", [currentOffset, true]);
       sendYT("playVideo");
+      renderTelemetry();
     }
 
     function toggleVideo() {
@@ -1808,10 +2051,202 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       renderAll(false);
     }
 
-    function submitCluster() {
+    function stopExamClock() {
+      clearInterval(examTicker);
+      examTicker = null;
+      examPhase = "idle";
+      examClock = 0;
+    }
+
+    function toggleExamMode() {
+      store.examMode = !store.examMode;
+      if (!store.examMode) stopExamClock();
+      saveStore();
+      renderAll(false);
+    }
+
+    function cycleRewindLimit() {
+      const cycle = [2, 1, 0, -1]; // -1 = không giới hạn
+      const idx = cycle.indexOf(store.rewindLimit);
+      store.rewindLimit = cycle[(idx + 1) % cycle.length];
+      saveStore();
+      renderAll(false);
+    }
+
+    function startExamForCluster() {
       const deck = getActiveDeck();
       const prog = getDeckProg(deck.id);
       const c = deck.clusters[prog.idx];
+      if (prog.submitted[c.id]) return;
+      unlockAudio();
+      clearInterval(examTicker);
+
+      // Part 2 (5 câu): 6s quét nhanh, Part 3/4 (3 câu): 20s quét Wh-word
+      examPhase = "prep";
+      examClock = (deck.part === "P2") ? 6 : 20;
+      sendYT("pauseVideo");
+      renderExamBar();
+      renderTelemetry();
+
+      examTicker = setInterval(() => {
+        examClock--;
+        if (examClock > 0 && examClock <= 3) playBeep(660, 0.07, "sine", 0);
+        if (examClock <= 0) {
+          if (examPhase === "prep") {
+            beginExamListeningPhase();
+          } else if (examPhase === "listening") {
+            clearInterval(examTicker);
+            examTicker = null;
+            examPhase = "finished";
+            playAlarmSound();
+            submitCluster(true);
+          }
+        } else {
+          renderExamBar();
+        }
+      }, 1000);
+    }
+
+    function beginExamListeningPhase() {
+      const deck = getActiveDeck();
+      const prog = getDeckProg(deck.id);
+      const c = deck.clusters[prog.idx];
+      examPhase = "listening";
+      examClock = (deck.part === "P2") ? 95 : 75;
+      playAlarmSound();
+      if (vidHidden) toggleVideo();
+      currentOffset = c.t.listen || 0;
+      saveCurrentPosition(currentOffset);
+      sendYT("seekTo", [currentOffset, true]);
+      sendYT("playVideo");
+      renderExamBar();
+      renderTelemetry();
+    }
+
+    function skipPrepToListen() {
+      if (examPhase === "prep") beginExamListeningPhase();
+    }
+
+    function jumpToCluster(deckId, cIdx) {
+      stopExamClock();
+      store.activeDeckId = deckId;
+      const prog = getDeckProg(deckId);
+      prog.idx = cIdx;
+      prog.lastTime = deckClustersListen(deckId, cIdx);
+      saveStore();
+      renderAll(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderTelemetry() {
+      const deck = getActiveDeck();
+      const prog = getDeckProg(deck.id);
+      const c = deck.clusters[prog.idx];
+      const isDone = !!prog.submitted[c.id];
+      const st = getClusterStat(deck.id, c.id);
+
+      const limLabel = store.examMode ? "0" : (store.rewindLimit < 0 ? "∞" : String(store.rewindLimit));
+      const rewindWarn = (!store.examMode && store.rewindLimit >= 0 && (st.rewinds || 0) >= store.rewindLimit) ? "danger" : ((st.rewinds || 0) > 0 ? "warn" : "");
+      const transTotal = (st.transPre || 0) + (st.transPost || 0);
+      const transWarn = (st.transPre || 0) > 0 ? "warn" : "";
+
+      const back10 = document.getElementById("btnBack10");
+      const back5 = document.getElementById("btnBack5");
+      const btnUnder = document.getElementById("btnModeUnder");
+      const btnTrans = document.getElementById("btnModeTrans");
+      const btnListen = document.getElementById("btnModeListen");
+
+      const lockRewind = !isDone && (store.examMode || (store.rewindLimit >= 0 && (st.rewinds || 0) >= store.rewindLimit));
+      if (back10) back10.disabled = lockRewind;
+      if (back5) back5.disabled = lockRewind;
+      if (btnUnder) btnUnder.disabled = (store.examMode && !isDone);
+      if (btnTrans) btnTrans.disabled = (store.examMode && !isDone);
+      if (btnListen) btnListen.disabled = (store.examMode && !isDone && examPhase === "listening");
+
+      const strip = document.getElementById("teleStrip");
+      if (strip) {
+        strip.innerHTML = `
+          <span class="tele-chip ${rewindWarn}">↺ Tua lúc làm: <b>${st.rewinds || 0}/${limLabel}</b></span>
+          <span class="tele-chip ${transWarn}">🇻🇳 Dịch: <b>${transTotal} lần</b>${(st.transPre || 0) > 0 ? ` (${st.transPre} trước nộp)` : ""}</span>
+          <span class="tele-chip">🖍️ Gạch chân: <b>${(st.underPre || 0) + (st.underPost || 0)} lần</b></span>
+          <span class="tele-chip">⏱️ Thời gian: <b>${st.timeSec || 0}s</b></span>
+          ${st.examDone ? `<span class="tele-chip" style="border-color:var(--green);color:#6ee7b7;">🎯 Đã thi thật</span>` : ""}
+        `;
+      }
+    }
+
+    function renderExamBar() {
+      const deck = getActiveDeck();
+      const prog = getDeckProg(deck.id);
+      const c = deck.clusters[prog.idx];
+      const isDone = !!prog.submitted[c.id];
+      const bar = document.getElementById("examBar");
+      if (!bar) return;
+
+      bar.classList.toggle("active-exam", store.examMode && !isDone);
+
+      if (!store.examMode) {
+        const limText = store.rewindLimit < 0 ? "Không giới hạn" : (store.rewindLimit === 0 ? "0 lần (Khóa tua)" : `${store.rewindLimit} lần/cụm`);
+        bar.innerHTML = `
+          <div class="exam-status">
+            <span>📖 <b>Chế độ Luyện tập</b></span>
+            <button class="btn-sm" onclick="cycleRewindLimit()" title="Bấm để đổi giới hạn số lần tua lùi">↺ Giới hạn tua: <b>${limText}</b></button>
+          </div>
+          <button class="btn-sm btn-danger" onclick="toggleExamMode()">🎯 Bật Thi Thật (Áp lực giờ)</button>
+        `;
+        return;
+      }
+
+      if (isDone) {
+        bar.innerHTML = `
+          <div class="exam-status">
+            <span>🎯 <b>Chế độ Thi Thật đang bật</b> • Cụm này đã nộp (Đã mở khóa Dịch &amp; Tua để chữa bài)</span>
+          </div>
+          <button class="btn-sm" onclick="toggleExamMode()">Tắt Thi Thật</button>
+        `;
+        return;
+      }
+
+      if (examPhase === "prep") {
+        bar.innerHTML = `
+          <div class="exam-status">
+            <span class="exam-timer-pill prep">👀 Quét đề: ${examClock}s</span>
+            <span>Đọc nhanh Wh-word 3 câu hỏi! Sau đó tự phát băng 1 lượt.</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm btn-primary" onclick="skipPrepToListen()">▶ Nghe ngay</button>
+            <button class="btn-sm" onclick="toggleExamMode()">Thoát</button>
+          </div>
+        `;
+      } else if (examPhase === "listening") {
+        bar.innerHTML = `
+          <div class="exam-status">
+            <span class="exam-timer-pill ${examClock <= 15 ? "urgent" : ""}">🎧 Còn: ${examClock}s</span>
+            <span>Nghe 1 lượt (Khóa tua lùi &amp; Dịch) • Hết giờ tự nộp!</span>
+          </div>
+          <button class="btn-sm" onclick="toggleExamMode()">Thoát</button>
+        `;
+      } else {
+        bar.innerHTML = `
+          <div class="exam-status">
+            <span>🎯 <b>Thi Thật (Áp lực phòng thi):</b> 20s quét đề → 75s nghe 1 lượt → Chấm điểm</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm btn-danger" onclick="startExamForCluster()">▶ Bắt đầu thi cụm này</button>
+            <button class="btn-sm" onclick="toggleExamMode()">Tắt</button>
+          </div>
+        `;
+      }
+    }
+
+    function submitCluster(timedOut = false) {
+      const deck = getActiveDeck();
+      const prog = getDeckProg(deck.id);
+      const c = deck.clusters[prog.idx];
+      const st = getClusterStat(deck.id, c.id);
+      if (store.examMode) st.examDone = true;
+      if (timedOut) st.timedOut = true;
+      stopExamClock();
       prog.submitted[c.id] = true;
       updateStreak(true);
       saveStore();
@@ -1822,7 +2257,9 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       const deck = getActiveDeck();
       const prog = getDeckProg(deck.id);
       if (prog.idx < deck.clusters.length - 1) {
+        stopExamClock();
         prog.idx++;
+        prog.lastTime = deckClustersListen(deck.id, prog.idx);
         saveStore();
         renderAll(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1832,7 +2269,8 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
     function resetDeck() {
       const deck = getActiveDeck();
       if (!confirm(`Làm lại từ đầu bộ đề "${deck.title}"?`)) return;
-      store.progress[deck.id] = { idx: 0, ans: {}, submitted: {} };
+      stopExamClock();
+      store.progress[deck.id] = { idx: 0, ans: {}, submitted: {}, stats: {} };
       saveStore();
       renderAll(false);
     }
@@ -1852,7 +2290,7 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       if (prog.idx >= deck.clusters.length) prog.idx = 0;
 
       document.getElementById("deckBar").innerHTML = store.decks.map(d => `
-        <button class="deck-tab ${d.id === deck.id ? "active" : ""}" onclick="store.activeDeckId='${d.id}';saveStore();renderAll(true)">
+        <button class="deck-tab ${d.id === deck.id ? "active" : ""}" onclick="stopExamClock();store.activeDeckId='${d.id}';saveStore();renderAll(true)">
           🎬 ${d.title}
         </button>
       `).join("");
@@ -1879,7 +2317,7 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
 
       document.getElementById("clusterNav").innerHTML = deck.clusters.map((c, i) => {
         const cls = ["pill", i === prog.idx ? "active" : "", prog.submitted[c.id] ? "done" : ""].join(" ");
-        return `<button class="${cls}" onclick="const p=getDeckProg('${deck.id}');p.idx=${i};p.lastTime=deckClustersListen('${deck.id}',${i});saveStore();renderAll(false)">${c.id}</button>`;
+        return `<button class="${cls}" onclick="stopExamClock();const p=getDeckProg('${deck.id}');p.idx=${i};p.lastTime=deckClustersListen('${deck.id}',${i});saveStore();renderAll(false)">${c.id}</button>`;
       }).join("");
 
       const c = deck.clusters[prog.idx];
@@ -1937,7 +2375,23 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
         `;
       }
       document.getElementById("quizArea").innerHTML = html;
+      renderExamBar();
+      renderTelemetry();
     }
+
+    // Đếm thời gian làm bài thực tế cho cụm đang mở (chỉ đếm khi chưa nộp & tab đang mở)
+    clearInterval(clusterTickTimer);
+    clusterTickTimer = setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+      const deck = getActiveDeck();
+      const prog = getDeckProg(deck.id);
+      const c = deck.clusters[prog.idx];
+      if (!c || prog.submitted[c.id]) return;
+      const st = getClusterStat(deck.id, c.id);
+      st.timeSec = (st.timeSec || 0) + 1;
+      const strip = document.getElementById("teleStrip");
+      if (strip && st.timeSec % 2 === 0) renderTelemetry();
+    }, 1000);
 
     function deckClustersListen(deckId, idx) {
       const d = store.decks.find(x => x.id === deckId);
