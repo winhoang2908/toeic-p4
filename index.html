@@ -735,6 +735,37 @@
     }
     .opt.correct .opt-vi { color: #a7f3d0; }
     .opt.wrong .opt-vi { color: #fecaca; }
+    .tree-garden {
+      position: relative;
+      background: linear-gradient(180deg, #0f1b38 0%, #172554 58%, #1e293b 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px;
+      padding: 10px 10px 6px;
+      margin-bottom: 12px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .tree-garden svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .tree-sway {
+      transform-origin: 120px 158px;
+      animation: treeSway 4.2s ease-in-out infinite;
+    }
+    @keyframes treeSway {
+      0%, 100% { transform: rotate(-1.2deg); }
+      50% { transform: rotate(1.2deg); }
+    }
+    .tree-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .tree-meta b { color: #6ee7b7; }
     .cel-stat-box b {
       display: block;
       font-size: 14px;
@@ -1444,10 +1475,97 @@
     }
 
     function getRankInfo(days) {
-      if (days >= 30) return { title: "🏆 Huyền thoại B2+ (30+ ngày)", next: 30, msg: `ĐỈNH CAO ${days} NGÀY LIÊN TIẾP! Tai nghe của Win đã đạt phản xạ tiếng Anh tự nhiên — sẵn sàng chinh phục mốc 400+ Listening!` };
-      if (days >= 20) return { title: "🚀 Bậc thầy Paraphrase (20+ ngày)", next: 30, msg: `XUẤT SẮC CHẠM MỐC ${days} NGÀY! Bạn đã vượt qua 2/3 chặng đường kỷ luật thép. Chỉ còn ${30 - days} ngày nữa là mở khóa danh hiệu Huyền thoại 30 ngày!` };
-      if (days >= 10) return { title: "🔥 Chiến thần Bắt Keyword (10+ ngày)", next: 20, msg: `TUYỆT VỜI! ĐÃ CHẠM MỐC ${days} NGÀY LIÊN TIẾP! Thói quen luyện nghe mỗi ngày của Win đã vào guồng. Tiến thẳng tới mốc 20 ngày nào!` };
-      return { title: "⚡ Tân binh Luyện Tai", next: 10, msg: `Chuỗi ${days} ngày liên tiếp! Cố gắng giữ lửa mỗi ngày để mở khóa rương khen thưởng ở mốc 10 ngày, 20 ngày và 30 ngày nhé!` };
+      if (days >= 365) return { title: "👑 Huyền Thoại 1 Năm (365+ ngày)", next: 365, stage: "Cổ thụ vĩnh cửu nở hoa vàng", msg: `ĐỈNH CAO ${days} NGÀY LIÊN TIẾP! Một năm kỷ luật thép — bạn thực sự làm chủ tiếng Anh rồi!` };
+      if (days >= 180) return { title: "🌳 Bậc Thầy Rừng Xanh (180+ ngày)", next: 365, stage: "Đại thụ sum suê sai quả", msg: `TUYỆT ĐỈNH ${days} NGÀY! Nửa năm bền bỉ, phản xạ nghe B2+/C1 đã trở thành bản năng!` };
+      if (days >= 90) return { title: "🌲 Đại Thụ Kỷ Luật (90+ ngày)", next: 180, stage: "Cây cổ thụ tỏa bóng mát", msg: `QUÁ ĐỈNH ${days} NGÀY! 3 tháng liên tiếp không bỏ cuộc — còn ${180 - days} ngày tới mốc 180 ngày!` };
+      if (days >= 60) return { title: "🍎 Vườn Quả Ngọt (60+ ngày)", next: 90, stage: "Cây lớn trĩu quả vàng", msg: `XUẤT SẮC ${days} NGÀY! Cây của Win đã bắt đầu đơm hoa kết trái rực rỡ!` };
+      if (days >= 30) return { title: "🌸 Huyền thoại B2+ (30+ ngày)", next: 60, stage: "Cây trưởng thành nở hoa", msg: `CHẠM MỐC ${days} NGÀY! Cây đã nở hoa! Tiến thẳng tới mốc 60 ngày kết quả vàng nhé!` };
+      if (days >= 21) return { title: "🚀 Thói Quen Vững Chắc (21+ ngày)", next: 30, stage: "Cây cao khỏe có nụ hoa", msg: `ĐÃ QUA 21 NGÀY — não đã hình thành thói quen tự động! Còn ${30 - days} ngày nữa cây nở hoa!` };
+      if (days >= 14) return { title: "🌿 Chiến Thần 2 Tuần (14+ ngày)", next: 21, stage: "Cây phát triển tán lá dày", msg: `Mạnh mẽ lắm Win! ${days} ngày liên tiếp — còn ${21 - days} ngày tới mốc thói quen vàng!` };
+      if (days >= 7) return { title: "🌱 Cây Con Vươn Lên (7+ ngày)", next: 14, stage: "Cây con vững rễ", msg: `Trọn 1 tuần kiên trì (${days} ngày)! Tưới nước mỗi ngày để cây cao vọt lên nhé!` };
+      if (days >= 3) return { title: "🌾 Mầm Non Xanh (3+ ngày)", next: 7, stage: "Mầm non nhú lá mới", msg: `Tuyệt vời! Mầm non đã nảy lá ở ngày thứ ${days}. Giữ lửa tới mốc 7 ngày nào!` };
+      return { title: "🌰 Hạt Giống Khởi Đầu", next: 3, stage: "Hạt giống vừa nảy mầm", msg: `Ngày thứ ${days}! Mỗi ngày luyện nghe là một giọt nước giúp cây của Win lớn thật!` };
+    }
+
+    function buildGrowingTreeSVG(days) {
+      // Tăng dần liên tục theo từng ngày (0..1)
+      const g = Math.min(1, Math.log(days + 1) / Math.log(181));
+      const heightCm = days <= 1 ? days * 2 : Math.round(2 + Math.pow(days, 0.72) * 3.8);
+      const trunkH = 18 + g * 82;
+      const trunkTopY = 158 - trunkH;
+      const trunkW = 5 + g * 11;
+      const canopyR = 12 + g * 34;
+
+      let branches = "";
+      if (days >= 7) {
+        branches += `<path d="M120 ${158 - trunkH * 0.48} Q${120 - 18 - g * 14} ${158 - trunkH * 0.62} ${120 - 22 - g * 20} ${158 - trunkH * 0.72}" stroke="#6b4423" stroke-width="${Math.max(2.5, trunkW * 0.35)}" stroke-linecap="round" fill="none"/>`;
+        branches += `<path d="M120 ${158 - trunkH * 0.52} Q${120 + 18 + g * 14} ${158 - trunkH * 0.66} ${120 + 22 + g * 20} ${158 - trunkH * 0.76}" stroke="#6b4423" stroke-width="${Math.max(2.5, trunkW * 0.35)}" stroke-linecap="round" fill="none"/>`;
+      }
+
+      let foliage = "";
+      if (days <= 2) {
+        foliage = `
+          <ellipse cx="111" cy="${trunkTopY + 3}" rx="10" ry="5.5" transform="rotate(-25 111 ${trunkTopY + 3})" fill="#22c55e"/>
+          <ellipse cx="129" cy="${trunkTopY + 3}" rx="10" ry="5.5" transform="rotate(25 129 ${trunkTopY + 3})" fill="#4ade80"/>
+        `;
+      } else {
+        foliage = `
+          <circle cx="${120 - canopyR * 0.55}" cy="${trunkTopY + canopyR * 0.18}" r="${canopyR * 0.72}" fill="#15803d"/>
+          <circle cx="${120 + canopyR * 0.55}" cy="${trunkTopY + canopyR * 0.15}" r="${canopyR * 0.70}" fill="#16a34a"/>
+          <circle cx="120" cy="${trunkTopY - canopyR * 0.18}" r="${canopyR * 0.85}" fill="#22c55e"/>
+          <circle cx="${120 - canopyR * 0.25}" cy="${trunkTopY - canopyR * 0.25}" r="${canopyR * 0.42}" fill="#4ade80" opacity="0.65"/>
+        `;
+      }
+
+      // Nụ hoa (21+), Hoa nở (30+), Quả vàng (60+), Hào quang (90+)
+      let extras = "";
+      if (days >= 21 && days < 30) {
+        extras += `<circle cx="105" cy="${trunkTopY}" r="3.2" fill="#f9a8d4"/><circle cx="136" cy="${trunkTopY - 4}" r="3.2" fill="#f9a8d4"/>`;
+      }
+      if (days >= 30) {
+        const flowerPts = [[-22, 4], [20, 2], [-6, -24], [12, -16], [0, 8]];
+        extras += flowerPts.map(([dx, dy]) => `<circle cx="${120 + dx * (0.65 + g * 0.4)}" cy="${trunkTopY + dy * (0.65 + g * 0.4)}" r="4" fill="#f472b6"/><circle cx="${120 + dx * (0.65 + g * 0.4)}" cy="${trunkTopY + dy * (0.65 + g * 0.4)}" r="1.6" fill="#fef08a"/>`).join("");
+      }
+      if (days >= 60) {
+        const fruitPts = [[-16, -6], [16, 10], [-2, -2]];
+        extras += fruitPts.map(([dx, dy]) => `<circle cx="${120 + dx}" cy="${trunkTopY + dy}" r="4.6" fill="#f59e0b"/>`).join("");
+      }
+      if (days >= 90) {
+        extras += `<circle cx="120" cy="${trunkTopY}" r="${canopyR + 18}" fill="url(#treeGlow)" opacity="0.35"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 240 190" aria-label="Cây streak đang lớn">
+          <defs>
+            <radialGradient id="treeGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fde047" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Mặt trời & Mây -->
+          <circle cx="200" cy="34" r="16" fill="#fbbf24" opacity="0.9"/>
+          <circle cx="200" cy="34" r="24" fill="#fbbf24" opacity="0.18"/>
+          <g fill="#e2e8f0" opacity="0.22">
+            <ellipse cx="48" cy="36" rx="18" ry="8"/>
+            <ellipse cx="62" cy="33" rx="13" ry="7"/>
+          </g>
+          <!-- Đất & Đồi cỏ -->
+          <ellipse cx="120" cy="170" rx="92" ry="16" fill="#166534"/>
+          <ellipse cx="120" cy="166" rx="76" ry="11" fill="#22c55e" opacity="0.55"/>
+          <ellipse cx="120" cy="161" rx="26" ry="6" fill="#78350f"/>
+          <!-- Cây lớn dần -->
+          <g class="tree-sway">
+            ${days >= 90 ? extras : ""}
+            <path d="M${120 - trunkW / 2} 161 L${120 - trunkW * 0.28} ${trunkTopY} L${120 + trunkW * 0.28} ${trunkTopY} L${120 + trunkW / 2} 161 Z" fill="#854d0e"/>
+            ${branches}
+            ${foliage}
+            ${days < 90 ? extras : ""}
+          </g>
+          <!-- Bảng tuổi cây -->
+          <text x="12" y="180" fill="#cbd5e1" font-size="11" font-weight="700">Cao ~${heightCm} cm</text>
+          <text x="228" y="180" text-anchor="end" fill="#fde68a" font-size="11" font-weight="700">Ngày ${days}</text>
+        </svg>
+      `;
     }
 
     function renderStreak() {
@@ -1466,11 +1584,21 @@
       }).join("");
 
       const milestones = [
-        { d: 10, icon: "🔥", name: "Mốc 10 ngày", desc: "Danh hiệu Chiến thần Bắt Keyword" },
-        { d: 20, icon: "🚀", name: "Mốc 20 ngày", desc: "Danh hiệu Bậc thầy Paraphrase" },
-        { d: 30, icon: "🏆", name: "Mốc 30 ngày", desc: "Danh hiệu Huyền thoại TOEIC B2+" }
+        { d: 3, icon: "🌾", name: "3 ngày", desc: "Mầm non xanh nhú lá" },
+        { d: 7, icon: "🌱", name: "7 ngày", desc: "Cây con vững rễ" },
+        { d: 14, icon: "🌿", name: "14 ngày", desc: "Tán lá dày mạnh mẽ" },
+        { d: 21, icon: "🚀", name: "21 ngày", desc: "Thói quen vàng — có nụ hoa" },
+        { d: 30, icon: "🌸", name: "30 ngày", desc: "Huyền thoại B2+ — nở hoa" },
+        { d: 60, icon: "🍎", name: "60 ngày", desc: "Đậu quả ngọt vàng" },
+        { d: 90, icon: "🌲", name: "90 ngày", desc: "Đại thụ kỷ luật 3 tháng" },
+        { d: 180, icon: "🌳", name: "180 ngày", desc: "Bậc thầy rừng xanh nửa năm" },
+        { d: 365, icon: "👑", name: "365 ngày", desc: "Cổ thụ vĩnh cửu tròn 1 năm" }
       ];
       document.getElementById("streakModalBody").innerHTML = `
+        <div class="tree-garden">
+          ${buildGrowingTreeSVG(days)}
+          <div class="tree-meta">Giai đoạn hiện tại: <b>${rank.stage}</b></div>
+        </div>
         <div class="streak-hero" style="margin-bottom:10px;">
           <span class="rank-tag">${rank.title}</span>
           <div style="font-size:13px;margin-top:6px;color:#e2e8f0;">${rank.msg}</div>
@@ -1480,13 +1608,13 @@
         <div class="milestone-grid">
           ${milestones.map(m => `
             <div class="ms-card ${days >= m.d ? "reached" : ""}">
-              <div style="font-size:22px;">${days >= m.d ? m.icon : "🔒"}</div>
+              <div style="font-size:20px;">${days >= m.d ? m.icon : "🔒"}</div>
               <b>${m.name}</b>
-              <div style="font-size:11px;margin-top:2px;">${days >= m.d ? "Đã mở khóa!" : `Còn ${m.d - days} ngày`}</div>
+              <div style="font-size:10.5px;margin-top:2px;">${days >= m.d ? "Đã mở khóa!" : `Còn ${m.d - days} ngày`}</div>
             </div>
           `).join("")}
         </div>
-        ${milestones.map(m => `<div class="tip-item"><b>${m.icon} ${m.name}:</b> ${m.desc} — ${days >= m.d ? "✅ Đã đạt được!" : `Tiếp tục duy trì thêm ${m.d - days} ngày nữa.`}</div>`).join("")}
+        ${milestones.map(m => `<div class="tip-item"><b>${m.icon} ${m.name}:</b> ${m.desc} — ${days >= m.d ? "✅ Đã đạt được!" : `Còn ${m.d - days} ngày nữa.`}</div>`).join("")}
       `;
     }
 
@@ -2745,20 +2873,16 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       }
     };
 
-    // Smart auto-hide header on scroll down, reveal on scroll up
+    // Header only appears when scrolled all the way back to the top
     (function initSmartHeader() {
       const hdr = document.getElementById("mainHeader");
-      let lastY = window.scrollY || 0;
       window.addEventListener("scroll", function () {
         const y = window.scrollY || 0;
-        if (y <= 30) {
+        if (y <= 15) {
           hdr.classList.remove("nav-hidden");
-        } else if (y - lastY > 2 && y > 55) {
+        } else {
           hdr.classList.add("nav-hidden");
-        } else if (lastY - y > 2) {
-          hdr.classList.remove("nav-hidden");
         }
-        lastY = y;
       }, { passive: true });
     })();
 
