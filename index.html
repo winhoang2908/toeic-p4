@@ -720,6 +720,21 @@
       font-size: 11px;
       color: var(--muted);
     }
+    .q-vi {
+      font-size: 13px;
+      color: var(--cyan);
+      margin: -4px 0 10px;
+      font-weight: 500;
+    }
+    .opt-vi {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 400;
+    }
+    .opt.correct .opt-vi { color: #a7f3d0; }
+    .opt.wrong .opt-vi { color: #fecaca; }
     .cel-stat-box b {
       display: block;
       font-size: 14px;
@@ -758,14 +773,6 @@
       <div class="player-head">
         <span class="player-title-tag" id="playerLabel">Cụm 1</span>
         <div class="player-tools">
-          <div class="size-group" title="Thu nhỏ / Phóng to màn hình xem">
-            <button class="btn-sm" data-size="sm" onclick="setPlayerSize('sm')">Nhỏ</button>
-            <button class="btn-sm" data-size="md" onclick="setPlayerSize('md')">Vừa</button>
-            <button class="btn-sm" data-size="lg" onclick="setPlayerSize('lg')">Lớn</button>
-            <button class="btn-sm" data-size="xl" onclick="setPlayerSize('xl')">Rạp</button>
-          </div>
-          <button class="btn-sm" onclick="toggleShield()" id="shieldBtn" title="Khóa chạm lên khung video để không hiện tên kênh / chữ che đề">🛡️ Chống che</button>
-          <button class="btn-sm" onclick="toggleFullscreen()" title="Toàn màn hình">⛶</button>
           <button class="btn-sm" onclick="toggleVideo()" id="toggleVidBtn">▲ Thu gọn</button>
           <button class="btn-sm btn-danger" onclick="deleteCurrentDeck()" title="Xóa bộ đề">🗑</button>
         </div>
@@ -2496,8 +2503,10 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
 
       const isDone = !!prog.submitted[c.id];
       const letters = ["A", "B", "C", "D"];
+      const deckVi = (typeof Q_VI !== "undefined" && Q_VI[deck.id]) ? Q_VI[deck.id] : {};
       let html = c.questions.map(q => {
         const picked = prog.ans[q.num];
+        const viEntry = deckVi[q.num];
         const optsHtml = q.opts.map((text, idx) => {
           let cls = "opt";
           if (isDone) {
@@ -2506,16 +2515,21 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
           } else if (picked === idx) {
             cls += " selected";
           }
-          return `<button class="${cls}" onclick="selectOpt(${q.num}, ${idx})"><span class="badge">${letters[idx]}</span><span>${text}</span></button>`;
+          const optViHtml = (isDone && viEntry && viEntry[1] && viEntry[1][idx])
+            ? `<span class="opt-vi">🇻🇳 ${viEntry[1][idx]}</span>`
+            : "";
+          return `<button class="${cls}" onclick="selectOpt(${q.num}, ${idx})"><span class="badge">${letters[idx]}</span><span>${text}${optViHtml}</span></button>`;
         }).join("");
-        return `<div class="q-card"><div class="q-title">Q${q.num}. ${q.q}</div>${optsHtml}</div>`;
+        const qViHtml = (isDone && viEntry && viEntry[0])
+          ? `<div class="q-vi">🇻🇳 ${viEntry[0]}</div>`
+          : "";
+        return `<div class="q-card"><div class="q-title">Q${q.num}. ${q.q}</div>${qViHtml}${optsHtml}</div>`;
       }).join("");
 
       if (!isDone) {
         const count = c.questions.filter(q => prog.ans[q.num] !== undefined).length;
-        html += `<button class="cta-btn" onclick="submitCluster()">✓ Chấm điểm &amp; Xem giải thích cụm này (${count}/${c.questions.length} câu)</button>`;
+        html += `<button class="cta-btn" onclick="submitCluster()">✓ Chấm điểm &amp; Xem đáp án cụm này (${count}/${c.questions.length} câu)</button>`;
       } else {
-        const tipsHtml = c.questions.map(q => `<div class="tip-item"><b>Q${q.num} (Đáp án ${letters[q.ans]}):</b> ${q.tip}</div>`).join("");
         const st = getClusterStat(deck.id, c.id);
         let cCorrect = 0;
         c.questions.forEach(q => { if (prog.ans[q.num] === q.ans) cCorrect++; });
@@ -2539,12 +2553,12 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
           celClass = "mid";
           celIcon = "🔥";
           celTitle = `KHÁ TỐT! Đạt ${cCorrect}/${cTotal} câu (${pctCluster}%)`;
-          celSub = "Chỉ sẩy 1 câu bẫy nhỏ thôi! Xem ngay đoạn gạch chân màu bên dưới để khóa chặt câu vừa sai.";
+          celSub = "Chỉ sẩy 1 câu bẫy nhỏ thôi! Xem bản dịch tiếng Việt ngay dưới từng câu hỏi & A/B/C/D ở trên hoặc bấm 🇻🇳 Dịch nghĩa trên video.";
         } else {
           celClass = "low";
           celIcon = "💪";
           celTitle = `HOÀN THÀNH CỤM (${cCorrect}/${cTotal} câu)`;
-          celSub = "Đừng nản! Hãy bấm 🖍️ Đáp án / Gạch chân & 🇻🇳 Dịch nghĩa nghe lại 1 lượt để não nạp từ khóa Paraphrase.";
+          celSub = "Đừng nản! Xem bản dịch câu hỏi/đáp án ở trên rồi bấm 🖍️ Đáp án / Gạch chân & 🇻🇳 Dịch nghĩa trên video để nghe lại.";
         }
 
         const evalTag = (st.rewinds || 0) === 0 && (st.transPre || 0) === 0 ? "💎 Chuẩn 1 lượt" : `↺ Tua ${st.rewinds || 0} lần`;
@@ -2566,15 +2580,8 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
             </div>
             <div class="prog-track" style="margin-top:10px;"><div class="prog-fill" style="width:${deckPct}%"></div></div>
           </div>
-
-          <div class="review-box">
-            <h3>🖍️ Transcript &amp; Giải thích chi tiết</h3>
-            <div style="font-size:14.5px;">${c.en}</div>
-            <div class="trans-vi"><b>🇻🇳 Dịch nghĩa:</b> ${c.vi}</div>
-            ${tipsHtml}
-          </div>
           ${prog.idx < deck.clusters.length - 1
-            ? `<button class="cta-btn next" style="margin-top:12px;" onclick="nextCluster()">Sang cụm tiếp theo (${deck.clusters[prog.idx + 1].id}) →</button>`
+            ? `<button class="cta-btn next" style="margin-top:8px;" onclick="nextCluster()">Sang cụm tiếp theo (${deck.clusters[prog.idx + 1].id}) →</button>`
             : `<div class="review-box" style="text-align:center;">🎉 Hoàn thành trọn bộ <b>${deck.title}</b>! Điểm: <b>${score}/${totalQ}</b> • Bấm <b>🤖 Check B2+</b> ở góc trên để AI đánh giá trình độ!</div>`
           }
         `;
@@ -2603,17 +2610,152 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       return d && d.clusters[idx] ? (d.clusters[idx].t.listen || 0) : 0;
     }
 
+    const Q_VI = {
+      ep6_p4: {
+        71: ["Người nói ngụ ý gì về thời tiết hôm nay?", ["Trời ấm bất thường vào thời điểm này trong năm.", "Mưa lớn sẽ gây kẹt xe.", "Nhiệt độ sẽ xuống dưới 0 độ tối nay.", "Gió mạnh đang thổi tới từ phía nam."]],
+        72: ["Điều gì có thể xảy ra vào tuần tới?", ["Một trạm thời tiết mới sẽ mở.", "Nhiệt độ sẽ giảm về mức trung bình theo mùa.", "Cảnh báo bão sẽ được ban hành.", "Bản tin giao thông sẽ bị hủy."]],
+        73: ["Bản tin thời tiết tiếp theo diễn ra khi nào?", ["Lúc 5:00 chiều.", "Lúc 6:00 chiều.", "Sáng mai.", "Trong 30 phút nữa."]],
+        74: ["Loại hình kinh doanh nào đang được quảng cáo?", ["Phòng trưng bày nội thất", "Cửa hàng họa cụ", "Xưởng đóng khung tranh", "Phòng triển lãm cộng đồng"]],
+        75: ["Người thắng cuộc thi sẽ nhận được gì?", ["Lớp học vẽ miễn phí", "Giải thưởng tiền mặt $500", "Phiếu mua hàng tại cửa hàng", "Bài viết trên tạp chí"]],
+        76: ["Theo quảng cáo, thông tin gì có trên website?", ["Chỉ đường đến cửa hàng", "Danh mục sản phẩm trực tuyến", "Lịch trình các sự kiện", "Đánh giá của khách hàng"]],
+        77: ["Người nói làm việc cho bộ phận nào?", ["Quảng cáo", "Nhân sự", "Thiết kế đồ họa", "Kinh doanh"]],
+        78: ["Người nói cần giúp đỡ về việc gì?", ["Thiết kế logo mới", "Đào tạo nhân viên mới", "Chuẩn bị bài thuyết trình", "Đặt mua văn phòng phẩm"]],
+        79: ["Điều gì dự kiến xảy ra vào tháng tới?", ["Ra mắt sản phẩm mới", "Chuyển địa điểm phòng ban", "Đánh giá hiệu suất thường niên", "Hội nghị khách hàng"]],
+        80: ["Mục đích của bài nói là gì?", ["Chào đón nhân viên mới tuyển", "Giải thích quy trình phỏng vấn", "Thông báo thăng chức", "Xem lại chính sách công ty"]],
+        81: ["Ai sẽ thực hiện vòng phỏng vấn đầu tiên?", ["Chủ tịch công ty", "Giám đốc nhân sự", "Những người nghe", "Nhà tuyển dụng bên ngoài"]],
+        82: ["Điều gì sẽ xảy ra tiếp theo?", ["Ứng viên sẽ tới ăn trưa.", "Hồ sơ ứng viên sẽ được phát.", "Video đào tạo sẽ được chiếu.", "Phòng phỏng vấn sẽ được phân bổ."]],
+        83: ["Loại công việc nào được lên lịch?", ["Lau kính cửa sổ", "Bảo trì hệ thống điện", "Cài đặt phần mềm", "Thay thảm trải sàn"]],
+        84: ["Nhân viên được yêu cầu làm gì?", ["Làm việc tại nhà vào thứ Sáu", "Tắt các thiết bị điện tử", "Sao lưu tệp lên đám mây", "Không khóa cửa văn phòng"]],
+        85: ["Người đàn ông ngụ ý gì khi nói 'chúng tôi xin lỗi vì gây bất tiện'?", ["Việc sửa chữa sẽ lâu hơn dự kiến.", "Việc bảo trì là bắt buộc dù gây bất tiện.", "Nhân viên sẽ không được trả lương giờ nghỉ.", "Tòa nhà sẽ đóng cửa vào thứ Hai."]],
+        86: ["Mục đích chính của bài nói là gì?", ["Giới thiệu lãnh đạo cấp cao mới", "Thông báo mở rộng ra nước ngoài", "Khen ngợi kỷ lục đội kinh doanh", "Chia tay quản lý nghỉ hưu"]],
+        87: ["Điều gì được nhắc tới về Rachel Park?", ["Cô ấy chuyển từ văn phòng Tokyo.", "Trước đây cô ấy làm cho công ty đối thủ.", "Cô ấy sẽ chuyển tới Paris tháng sau.", "Cô ấy tốt nghiệp đại học địa phương."]],
+        88: ["Điều gì sẽ diễn ra sau cuộc họp?", ["Buổi đào tạo sẽ bắt đầu.", "Tiệc nhẹ sẽ được phục vụ.", "Phỏng vấn cá nhân sẽ diễn ra.", "Ảnh tập thể sẽ được chụp."]],
+        89: ["Mục đích của cuộc gọi là gì?", ["Xác nhận đặt phòng khách sạn", "Sắp xếp một buổi phỏng vấn việc làm", "Yêu cầu bổ sung sơ yếu lý lịch", "Đề nghị hợp đồng chính thức"]],
+        90: ["Người phụ nữ ngụ ý gì khi nói 'cuối cùng cũng được gặp trực tiếp anh'?", ["Họ đã từng trao đổi qua điện thoại hoặc online trước đó.", "Ông Mitchell sống rất xa.", "Buổi phỏng vấn đã bị hoãn hai lần.", "Cô ấy hơi lo lắng về cuộc gặp."]],
+        91: ["Người nói yêu cầu ông Mitchell làm gì?", ["Gửi hóa đơn đi lại", "Gọi điện lại cho cô ấy", "Đến vào sáng thứ Sáu", "Mang theo mẫu sản phẩm"]],
+        92: ["Người nói đang gọi về vấn đề gì?", ["Đơn hàng giao trễ", "Hóa đơn tính sai", "Dây đồng bị hỏng", "Thiết bị gặp sự cố"]],
+        93: ["Nhìn biểu đồ. Ngày thu phí nào cần được chỉnh sửa?", ["Ngày 5 tháng 8", "Ngày 12 tháng 8", "Ngày 19 tháng 8", "Ngày 27 tháng 8"]],
+        94: ["Người nói yêu cầu điều gì?", ["Bản sao kê hóa đơn đã chỉnh sửa", "Giao lại lô hàng thay thế", "Giảm giá cho đơn sau", "Kỹ thuật viên đến kiểm tra"]],
+        95: ["Lý do của thông báo là gì?", ["Một chuyến bay đã bị hủy.", "Cổng lên máy bay đã được thay đổi.", "Thời tiết xấu làm trễ chuyến bay.", "Khu nhận hành lý đã dời đi."]],
+        96: ["Nhìn biểu đồ. Thông tin nào bị in sai?", ["Số hiệu chuyến bay", "Điểm đến", "Cổng khởi hành", "Giờ lên máy bay"]],
+        97: ["Người nghe nên làm gì nếu có thắc mắc?", ["Đến quầy bán vé", "Trao đổi với nhân viên tại cổng", "Kiểm tra ứng dụng di động", "Gọi văn phòng chính của hãng"]],
+        98: ["Những người nghe có khả năng là ai?", ["Nhân viên kinh doanh cấp cao", "Nhân viên kinh doanh mới tuyển", "Quản lý khu vực", "Khách hàng doanh nghiệp"]],
+        99: ["Những người nghe đã được phát gì trước đó?", ["Sổ tay công ty", "Thẻ tên", "Máy tính xách tay", "Sản phẩm mẫu"]],
+        100: ["Nhìn biểu đồ. Chương trình nào sẽ diễn ra cuối cùng trong lịch trình?", ["Chính sách phòng ban", "Nghỉ ăn trưa", "Gặp gỡ nhân viên kinh doanh cấp cao", "Tham quan văn phòng"]]
+      },
+      ep7_p4: {
+        71: ["Họ bán mặt hàng gì?", ["Thiết bị nhà bếp", "Nội thất và phụ kiện văn phòng", "Phần mềm máy tính", "Dụng cụ làm vườn"]],
+        72: ["Người nói khuyến khích mọi người làm gì?", ["Đến cửa hàng sớm", "Đặt hàng online để được miễn phí vận chuyển", "Đăng ký thẻ tín dụng cửa hàng", "Gọi điện để nhận catalog miễn phí"]],
+        73: ["Chương trình giảm giá kéo dài bao lâu?", ["Hai ngày", "Ba ngày", "Năm ngày", "Một tuần"]],
+        74: ["Mục đích của tin nhắn là gì?", ["Hủy đơn đặt tiệc", "Hỏi thuê dịch vụ nấu tiệc", "Giới thiệu đồng nghiệp", "Xác nhận danh sách khách"]],
+        75: ["Kế hoạch nào đã được lên lịch cho tháng Ba?", ["Cuộc họp hội đồng thường niên", "Buổi dã ngoại công ty", "Lễ ra mắt sản phẩm", "Hội thảo đào tạo"]],
+        76: ["Người nghe được yêu cầu làm gì?", ["Gửi hợp đồng qua email", "Gọi điện lại", "Ghé phòng kế toán", "Giao mẫu thử vào thứ Sáu"]],
+        77: ["Thông báo này có khả năng được phát ở đâu?", ["Tại nhà ga xe lửa", "Tại phòng hòa nhạc", "Tại phòng thu radio", "Tại giảng đường đại học"]],
+        78: ["Tại sao lại có sự thay đổi lịch trình?", ["Thời tiết xấu làm tắc đường.", "Một nghệ sĩ bị kẹt xe đến muộn.", "Thiết bị âm thanh cần sửa chữa.", "Vé bị bán vượt số lượng."]],
+        79: ["Theo người nói, Martin Russo đã làm gì?", ["Ông ấy sáng tác một bản nhạc.", "Ông ấy viết phần giới thiệu chương trình.", "Ông ấy sắp xếp đi lại cho khách.", "Ông ấy thực hiện một buổi phỏng vấn."]],
+        80: ["Mục đích của thông báo này là gì?", ["Giới thiệu nhân viên IT mới", "Thông báo cập nhật phần mềm", "Báo cáo sự cố bảo mật", "Phát laptop mới"]],
+        81: ["Điều gì sẽ xảy ra với các tệp cá nhân?", ["Chúng sẽ bị xóa tự động.", "Chúng sẽ được chuyển sang ổ đĩa chung.", "Chúng sẽ không bị ảnh hưởng.", "Phải sao lưu thủ công."]],
+        82: ["Bạn nên làm gì nếu sử dụng laptop?", ["Để lại trên bàn vào tối thứ Sáu", "Mang tới bộ phận hỗ trợ kỹ thuật trước thứ Sáu", "Tự cài đặt bản cập nhật", "Gọi ông Patton vào thứ Hai"]],
+        83: ["Người nói đang giới thiệu điều gì?", ["Chuyến tham quan nhà máy đóng chai", "Hương vị đồ uống mới", "Tổ chức từ thiện môi trường", "Khu nghỉ dưỡng trên núi"]],
+        84: ["Tại sao người nói nhắc tới Blue Mountain?", ["Đó là nơi công ty được thành lập.", "Đó là nguồn nước của họ.", "Nơi đó đóng cửa với người leo núi.", "Có thể nhìn thấy nó từ căng tin."]],
+        85: ["Người đàn ông ngụ ý gì khi nói 'an toàn và ngon miệng hơn'?", ["Nước tự nhiên cần được lọc xử lý trước khi uống.", "Đối thủ bán sản phẩm không an toàn.", "Máy móc hoạt động êm ái.", "Khách tham quan có thể uống trực tiếp từ ống."]],
+        86: ["Mục đích của tin nhắn là gì?", ["Chào bán dịch vụ thiết kế web", "Nhắc khách hàng gia hạn tên miền", "Xác nhận biên lai thanh toán", "Quảng cáo mã giảm giá"]],
+        87: ["Điều gì sẽ xảy ra vào cuối tháng Chín?", ["Website mới sẽ ra mắt.", "Đăng ký tên miền sẽ hết hạn.", "Giá sẽ tăng 20%.", "Bộ phận kỹ thuật sẽ đóng cửa."]],
+        88: ["Người nghe được yêu cầu làm gì càng sớm càng tốt?", ["Chuyển tệp sang máy chủ khác", "Liên hệ công ty hoặc đăng nhập để gia hạn", "Gửi séc qua đường bưu điện", "Xác minh địa chỉ email"]],
+        89: ["Tại sao người phụ nữ nói 'tờ báo của chúng tôi dự định đăng một bài viết'?", ["Để xin tài trợ quảng cáo", "Để giải thích lý do cô ấy muốn xin phỏng vấn", "Để đính chính bài đánh giá trước đó", "Để mời ông ấy tham gia lễ hội ẩm thực"]],
+        90: ["Mục đích của tin nhắn là gì?", ["Đặt bàn ăn tối", "Sắp xếp buổi phỏng vấn và chụp ảnh", "Đặt tiệc cho sự kiện của tòa soạn", "Ứng tuyển vị trí đầu bếp"]],
+        91: ["Người nói cho biết điều gì về ông Taylor?", ["Ông ấy mới mở chi nhánh thứ hai.", "Nhà hàng của ông đứng đầu trong khảo sát bạn đọc.", "Ông ấy thắng giải nấu ăn toàn quốc.", "Ông ấy sẽ nghỉ hưu tháng tới."]],
+        92: ["Chủ đề chính của khóa học là gì?", ["Kỹ năng nói trước công chúng", "Quản trị kinh doanh", "Kỹ thuật phần mềm", "Luật quốc tế"]],
+        93: ["Nhìn biểu đồ. Môn học nào đã được đổi sang môn khác?", ["Tuần 1: Kiểm soát chất lượng", "Tuần 3: Lập ngân sách", "Tuần 5: Vận hành", "Tuần 6: Đạo đức kinh doanh (đổi sang Quan hệ công chúng)"]],
+        94: ["Người nói coi phần nào là giá trị nhất của lớp học này?", ["Bài đọc hàng tuần", "Bài giảng của khách mời", "Thảo luận cùng bạn học", "Kỳ thi cuối khóa"]],
+        95: ["Mục đích của tin nhắn này là gì?", ["Mời Patrick Nelson nhận việc", "Xác minh người tham chiếu của ứng viên", "Lên lịch họp nhóm", "Yêu cầu báo cáo doanh số"]],
+        96: ["Người nói muốn biết điều gì về ông Patrick Nelson?", ["Mức lương kỳ vọng của ông ấy", "Cách ông quản lý dự án và làm việc nhóm", "Khả năng đi công tác của ông ấy", "Nền tảng học vấn của ông ấy"]],
+        97: ["Nhìn biểu đồ. Ông Nelson tham gia vào dự án nào?", ["Dự án tài khoản sinh lời cao nhất", "Thiết kế lại website", "Tự động hóa kho hàng", "Đào tạo nhân viên"]],
+        98: ["Theo người nói, điều gì sẽ xảy ra vào tuần tới?", ["Đợt nắng nóng sẽ kết thúc.", "Giá điện sẽ tăng.", "Các nhà máy điện mới sẽ mở.", "Cửa hàng điện máy sẽ giảm giá."]],
+        99: ["Nhìn biểu đồ. Cư dân khu vực nào KHÔNG được khuyến nghị mua thiết bị mới?", ["Khu vực tăng dưới 20%", "Khu vực phía Bắc (+28%)", "Khu vực miền Trung (+25%)", "Khu vực phía Nam (+22%)"]],
+        100: ["Người nói khuyên người nghe nên làm gì?", ["Lắp đặt pin mặt trời", "Rút phích cắm các thiết bị điện không dùng tới", "Để điều hòa ở mức 26 độ", "Thanh toán hóa đơn trực tuyến"]]
+      },
+      ep7_p3: {
+        32: ["Hai người chủ yếu đang thảo luận về việc gì?", ["Đặt lịch kiểm tra sửa mái nhà", "Mua bảo hiểm nhà ở", "Thuê thiết bị xây dựng", "Dọn dẹp sân vườn"]],
+        33: ["Người đàn ông nói anh ấy có thể làm gì vào ngày mai?", ["Hoàn thành toàn bộ việc sửa chữa", "Ghé qua nhà người phụ nữ", "Cử một đội 5 thợ đến", "Đặt mua ngói thay thế"]],
+        34: ["Người phụ nữ yêu cầu người đàn ông làm gì?", ["Báo giá chi phí dự kiến", "Gọi điện trước khi tới", "Mang theo vật liệu mẫu", "Đảm bảo thời gian bảo hành"]],
+        35: ["Mục đích của cuộc gọi là gì?", ["Đặt mua sách mới", "Kiểm tra xem sách đã về chưa", "Yêu cầu hoàn tiền", "Ứng tuyển việc làm ở hiệu sách"]],
+        36: ["Người phụ nữ đề nghị làm gì?", ["Giao sách tới văn phòng của anh ấy", "Kiểm tra tình trạng đơn hàng", "Kéo dài giờ mở cửa", "Giữ thêm một bản khác"]],
+        37: ["Cửa hàng đóng cửa lúc mấy giờ hôm nay?", ["4:00 chiều", "4:30 chiều", "5:00 chiều", "5:30 chiều"]],
+        38: ["Hai người đang ở đâu?", ["Tại cửa hàng giày", "Trên đường leo núi", "Tại tiệm giặt khô", "Tại nhà kho"]],
+        39: ["Tại sao người đàn ông nói 'Tôi không thích những màu sáng này lắm'?", ["Anh ấy muốn trả lại đôi giày lỗi.", "Anh ấy thích giày màu tối hơn.", "Anh ấy thấy chúng quá đắt.", "Anh ấy mua hộ cho người khác."]],
+        40: ["Người phụ nữ đề nghị làm gì?", ["Đặt giày qua mạng", "Vào kho lấy hai cỡ giày", "Giảm giá 10%", "Đo kích cỡ chân cho anh ấy"]],
+        41: ["Hai người có khả năng làm việc ở đâu?", ["Tại một nhà máy sản xuất", "Tại một công ty luật", "Tại công ty du lịch", "Tại cửa hàng thời trang"]],
+        42: ["Chủ đề của lớp đào tạo là gì?", ["Dịch vụ khách hàng", "An toàn lao động", "Phần mềm kế toán", "Quản lý thời gian"]],
+        43: ["Người phụ nữ ngụ ý gì khi nói 'buổi này sẽ rất hữu ích'?", ["Cô ấy thích thực hành hơn là chỉ đọc tài liệu hướng dẫn.", "Cô ấy chưa bao giờ nhìn thấy robot.", "Cô ấy muốn đứng lớp hướng dẫn.", "Lớp học sẽ bị hủy."]],
+        44: ["Richard đã làm gì trong tuần này?", ["Đã giao chiếc bàn", "Đã gửi email cho khách hàng hai lần", "Đã nói chuyện với quản lý", "Đã cập nhật hàng tồn kho"]],
+        45: ["Theo người đàn ông, vấn đề là gì?", ["Mặt hàng đã hết hàng.", "Phiếu đặt hàng thiếu địa chỉ.", "Xe tải bị hỏng.", "Thanh toán bị từ chối."]],
+        46: ["Người đàn ông có thể sẽ làm gì tiếp theo?", ["Gọi lại cho khách hàng", "Ghé cửa hàng gặp nhân viên bán hàng", "Hủy đơn hàng", "Thuê người giao hàng"]],
+        47: ["Hai người chủ yếu đang thảo luận về việc gì?", ["Sửa máy tính hỏng", "Chuẩn bị tài liệu phát tay cho cuộc họp", "Đặt đồ ăn cho khách hàng", "Dời lịch hội nghị"]],
+        48: ["Vấn đề của người phụ nữ là gì?", ["Cô ấy làm mất ghi chú thuyết trình.", "Máy photocopy bị kẹt giấy.", "Phòng họp bị khóa.", "Khách hàng đến sớm."]],
+        49: ["Người phụ nữ sẽ làm gì tiếp theo?", ["In thêm các bản tài liệu dự phòng", "Ra quầy lễ tân đón khách", "Gọi cho ông Belmont", "Mua thêm giấy in"]],
+        50: ["Ông Richardson là ai?", ["Biên tập viên tạp chí", "Trưởng phòng quan hệ công chúng", "Bảo vệ bảo tàng", "Giáo sư địa chất"]],
+        51: ["Ông Richardson hiện đang làm gì?", ["Dẫn khách đi tham quan ngắn", "Tham dự cuộc họp ban giám đốc", "Đang ăn trưa", "Viết thông cáo báo chí"]],
+        52: ["Người phụ nữ được yêu cầu làm gì?", ["Chờ ở sảnh", "Đi theo nhân viên tới phòng triển lãm", "Xuất trình thẻ nhà báo", "Trả phí vào cửa"]],
+        53: ["Theo người phụ nữ, sự kiện gì sẽ diễn ra ở Hamburg?", ["Lễ hội âm nhạc", "Giải đua xe đạp", "Hội chợ thương mại", "Đám cưới hoàng gia"]],
+        54: ["Tại sao người đàn ông đi Hamburg?", ["Để thi đấu một cuộc đua", "Để dự đám cưới người thân", "Để gặp khách hàng doanh nghiệp", "Để thăm trường đại học"]],
+        55: ["Người phụ nữ gợi ý điều gì?", ["Đi chuyến tàu buổi tối", "Đi máy bay thay vì đi tàu", "Đặt ghế hạng nhất", "Đi vào chiều mai"]],
+        56: ["Hai người đang thảo luận về điều gì?", ["Sự cố bảng tính trên máy tính", "Trả lương chậm", "Bố trí lại văn phòng mới", "Tuyển kế toán"]],
+        57: ["Vấn đề dường như là gì?", ["Dữ liệu nhập nhầm tệp.", "Các con số tổng cộng bị sai lệch.", "Máy tính không bật lên được.", "Bị trễ hạn nộp."]],
+        58: ["Người đàn ông ngụ ý gì khi nói 'tôi sẽ tự xem giúp bạn'?", ["Anh ấy sẽ giúp nếu việc cập nhật phần mềm không hiệu quả.", "Anh ấy không tin tưởng công việc của cô.", "Anh ấy muốn tự làm hết báo cáo.", "Anh ấy là kỹ thuật viên IT."]],
+        59: ["Mục đích chuyến ghé thăm của người phụ nữ là gì?", ["Giao đơn đặt tiệc", "Quảng bá nhà hàng mới mở", "Xin việc làm", "Kiểm tra nhà bếp"]],
+        60: ["Người đàn ông hỏi thăm về điều gì?", ["Phí giao hàng", "Các món ăn được phục vụ", "Giờ mở cửa", "Chính sách đặt bàn"]],
+        61: ["Người đàn ông dự định làm gì?", ["Đặt đồ mang về cho nhân viên", "Đi ăn trưa tại nhà hàng của cô ấy", "Viết bài đánh giá nhà hàng", "Tổ chức tiệc tại đó"]],
+        62: ["Người đàn ông cần giúp đỡ về việc gì?", ["Tìm số liệu doanh số quốc tế", "Đặt lịch họp với ông Murdoch", "Liên hệ khách hàng nước ngoài", "In bài thuyết trình doanh số"]],
+        63: ["Tại sao người phụ nữ không thể giúp anh ấy?", ["Cô ấy không có quyền truy cập tệp.", "Cô ấy sắp có cuộc họp.", "Cô ấy chuẩn bị ra ngoài ăn trưa.", "Cô ấy đang nghe điện thoại."]],
+        64: ["Người phụ nữ gợi ý người đàn ông làm gì?", ["Gửi email cho ông Murdoch", "Để lại lời nhắn cho thư ký của Peter", "Kiểm tra cơ sở dữ liệu công ty", "Đợi đến sáng mai"]],
+        65: ["Người phụ nữ dự định làm gì vào cuối tuần?", ["Thăm chị gái ở Florida", "Đi xem hòa nhạc jazz", "Chở anh trai ra sân bay", "Làm việc tại hội nghị bán hàng"]],
+        66: ["Vấn đề của người phụ nữ là gì?", ["Cô ấy làm mất vé VIP.", "Cô ấy không có xe đi tới địa điểm.", "Buổi hòa nhạc bị dời lịch.", "Dịch vụ xe buýt bị hủy."]],
+        67: ["Nhìn biểu đồ. Người phụ nữ dự định đến Nhà hát Opera lúc mấy giờ?", ["6:00 chiều", "7:00 tối", "8:00 tối", "9:00 tối"]],
+        68: ["Mục đích chuyến thăm của khách hàng là gì?", ["Ký hợp đồng thuê mặt bằng", "Thảo luận dự án cải tạo", "Tham quan nhà máy mới", "Phỏng vấn ứng viên"]],
+        69: ["Tại sao người đàn ông lại chần chừ chưa đặt bàn?", ["Anh ấy chưa biết chính xác số lượng người.", "Nhà hàng đóng cửa vào thứ Hai.", "Anh ấy đang chờ duyệt ngân sách.", "Khách hàng chưa chọn thực đơn."]],
+        70: ["Nhìn biểu đồ. Khung giờ nào bị ghi sai địa điểm?", ["10:00 sáng (Phòng họp)", "12:30 trưa (Nova Restaurant → American Bistro)", "2:00 chiều (Văn phòng chính)", "4:00 chiều (Sân bay)"]]
+      },
+      ep7_p2: {
+        7: ["Ai sẽ là thành viên hội đồng quản trị mới?", ["(A) Đáng lẽ giờ chúng ta đã lên tàu rồi.", "(B) Tiến sĩ Mendoza có cơ hội lớn.", "(C) Hãy cùng họ ra căng tin nhé."]],
+        8: ["Chúng ta nên đặt các tập hồ sơ thừa ở đâu?", ["(A) Trước cuối ngày hôm nay.", "(B) Sẽ có phụ phí $10.", "(C) Trong tủ văn phòng phẩm đằng kia."]],
+        9: ["Bạn mới bắt đầu làm việc ở đây phải không?", ["(A) Vâng, khoảng một tháng trước.", "(B) Vâng, nhưng nó đã xong rồi.", "(C) Xin lỗi, hiện không có ai làm việc."]],
+        10: ["Ông Berkeley sẽ đi bằng máy bay hay tàu hỏa?", ["(A) Ông ấy thường đi máy bay.", "(B) Ông ấy là cố vấn tài chính.", "(C) Ông ấy lúc nào cũng vội."]],
+        11: ["Bạn có thể đóng giúp cửa sổ phía sau bạn không?", ["(A) Chắc chắn rồi, không vấn đề gì.", "(B) Không, nó ở ngay trước mặt bạn.", "(C) Chúng tôi sẽ mở lại sáng mai."]],
+        12: ["Bạn đã đặt mua bàn ghế mới rồi phải không?", ["(A) Chúng ta nên gọi nhân viên bảo trì.", "(B) Vâng, chúng ta vẫn dùng đồ cũ được.", "(C) Vâng, chúng tôi cần chúng cho văn phòng mới."]],
+        13: ["Tôi mở cửa sổ nhé?", ["(A) Vâng, đặt nó cạnh cửa ra vào.", "(B) Vâng, chúng ta cần chút không khí trong lành.", "(C) Không, họ đã đóng cửa rồi."]],
+        14: ["Bản vẽ chỉnh sửa từ kiến trúc sư tới khi nào vậy?", ["(A) Nó tới hôm qua rồi.", "(B) Kiến trúc sư tên là Monsieur Cloy.", "(C) Máy in sẽ tới vào ngày mai."]],
+        15: ["Bạn muốn uống trà như thế nào?", ["(A) Tôi đã thuê người làm việc đó.", "(B) Cho đường giúp tôi nhé.", "(C) Cà phê hoặc trà, làm ơn."]],
+        16: ["Bạn bảo tên quản lý của bạn là gì nhỉ?", ["(A) Chúng tôi làm việc cùng nhau gần 2 năm rồi.", "(B) Là Melanie Taylor.", "(C) Chắc chắn rồi, tôi từng gặp cô ấy."]],
+        17: ["Bạn sẽ không đi ăn tối cùng chúng tôi à?", ["(A) Vâng, tôi ăn rồi.", "(B) Vâng, bữa ăn đó rất ngon.", "(C) Không, e là tôi không đi được."]],
+        18: ["Xin hỏi ai đang ở đầu dây bên kia ạ?", ["(A) Tôi là Robert Kim từ PepsiCo.", "(B) Bạn có muốn tôi ghi lại lời nhắn không?", "(C) Chắc chắn rồi, tôi sẽ gọi bạn ngay."]],
+        19: ["Tại sao bạn không mua mẫu mới nhất?", ["(A) Tất cả các mẫu đều đang trưng bày.", "(B) Hãy đặt chúng ở góc phòng.", "(C) Vì nó quá đắt."]],
+        20: ["Thuê một cố vấn bên ngoài hỗ trợ dự án mới thì sao?", ["(A) Đó có thể là một giải pháp tốt hơn.", "(B) Anh ấy làm ở công ty tư vấn.", "(C) Vâng, dự báo bị lệch mục tiêu."]],
+        21: ["Tôi nên nộp bản thảo của mình cho ai?", ["(A) Vâng, tôi thấy nó rất ổn.", "(B) Biên tập viên phụ trách bản thảo.", "(C) Tới giờ đã được 100 trang rồi."]],
+        22: ["Tôi nghe nói bạn đến từ Nhật Bản.", ["(A) Anh ấy chưa bao giờ tới Tokyo.", "(B) Không, tất cả chuyến bay quốc tế đã bị hủy.", "(C) Vâng, từ miền Bắc nước Nhật."]],
+        23: ["Chúng ta nên tham vấn một cố vấn tài chính.", ["(A) Được, tôi có nên đặt lịch hẹn không?", "(B) Trong tài khoản ngân hàng của chúng ta.", "(C) Không, tôi chưa xem số liệu doanh số."]],
+        24: ["Xin lỗi, bạn có thể cho tôi biết chuyến tàu tiếp theo đi Naning mấy giờ chạy không?", ["(A) Buổi đào tạo được xếp vào tuần tới.", "(B) Bạn nên kiểm tra bảng lịch trình.", "(C) Xin lỗi, tôi bận quá không đi cùng bạn được."]],
+        25: ["Chúng ta không cần kính bảo hộ sao?", ["(A) Bàn đã được dọn sẵn cho bữa tối.", "(B) Bác sĩ Senson sẽ kê đơn thuốc cho bạn.", "(C) Có chứ, đó là một phần quy trình an toàn."]],
+        26: ["Bạn đã chuẩn bị xong cho bữa tiệc chưa?", ["(A) Chúng tôi đã sửa các bộ phận cần thiết.", "(B) Mọi người sẽ có mặt ở đó.", "(C) Tôi sắp xong rồi."]],
+        27: ["Chuyến bay 10 giờ sáng được không, hay tôi đặt cho bạn chuyến muộn hơn?", ["(A) Tôi thường không đi họp muộn.", "(B) Xin lỗi, chúng tôi kín chỗ rồi.", "(C) Chuyến nào cũng được."]],
+        28: ["Chúng ta nên làm gì nếu diễn giả chính không thể dự hội nghị?", ["(A) Ở một địa điểm khác.", "(B) Chúng ta sẽ phải nhờ người khác.", "(C) Tuyệt quá, rất vui vì bạn đến được."]],
+        29: ["Vui lòng ngồi chờ trong lúc chúng tôi chuẩn bị đơn hàng của bạn.", ["(A) Cảm ơn, món ăn rất ngon.", "(B) Cách tuần một lần là ổn.", "(C) Món sẽ xong sớm chứ?"]],
+        30: ["Bạn có thể nộp kết quả khảo sát trước ngày mai được chứ?", ["(A) Để có dữ liệu chi tiết hơn.", "(B) Vâng, công ty cần thêm tiền.", "(C) Thực ra, tôi vẫn đang tổng hợp chúng."]],
+        31: ["Bao lâu bạn nâng cấp phần mềm máy tính một lần?", ["(A) Tại một nhà kho lớn hơn nhiều.", "(B) Bất cứ khi nào có phiên bản mới ra mắt.", "(C) Bộ phận công nghệ."]]
+      }
+    };
+
     // Smart auto-hide header on scroll down, reveal on scroll up
     (function initSmartHeader() {
       const hdr = document.getElementById("mainHeader");
       let lastY = window.scrollY || 0;
       window.addEventListener("scroll", function () {
         const y = window.scrollY || 0;
-        if (y <= 60) {
+        if (y <= 30) {
           hdr.classList.remove("nav-hidden");
-        } else if (y - lastY > 8 && y > 110) {
+        } else if (y - lastY > 2 && y > 55) {
           hdr.classList.add("nav-hidden");
-        } else if (lastY - y > 5) {
+        } else if (lastY - y > 2) {
           hdr.classList.remove("nav-hidden");
         }
         lastY = y;
