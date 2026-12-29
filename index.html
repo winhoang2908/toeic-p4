@@ -54,6 +54,13 @@
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: calc(10px + var(--safe-top)) 14px 10px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      will-change: transform;
+    }
+    header.nav-hidden {
+      transform: translateY(-108%);
+      opacity: 0;
+      pointer-events: none;
     }
 
     .header-inner {
@@ -643,10 +650,87 @@
       font-size: 11.5px;
       flex: 1 1 46%;
     }
+
+    /* ===== CELEBRATION & CLUSTER SUMMARY CARD ===== */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .celebrate-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(99, 102, 241, 0.16));
+      border: 1.5px solid rgba(16, 185, 129, 0.55);
+      border-radius: 16px;
+      padding: 15px;
+      margin-top: 10px;
+      margin-bottom: 12px;
+      animation: popCelebrate 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.15);
+    }
+    .celebrate-card.mid {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.14));
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.12);
+    }
+    .celebrate-card.low {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(239, 68, 68, 0.12));
+      border-color: rgba(245, 158, 11, 0.5);
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.1);
+    }
+    @keyframes popCelebrate {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .cel-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .cel-icon {
+      font-size: 30px;
+      line-height: 1;
+      animation: bounceMedal 0.7s ease;
+    }
+    @keyframes bounceMedal {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-7px) scale(1.1); }
+      70% { transform: translateY(2px); }
+    }
+    .cel-title { font-size: 16px; font-weight: 800; margin: 0; color: #f8fafc; }
+    .cel-sub { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+    .cel-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    @media (max-width: 480px) {
+      .cel-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .cel-stat-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .cel-stat-box b {
+      display: block;
+      font-size: 14px;
+      color: #f1f5f9;
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body class="size-lg">
-  <header>
+  <canvas id="confettiCanvas"></canvas>
+  <header id="mainHeader">
     <div class="header-inner">
       <div class="top-bar">
         <div>
@@ -2239,6 +2323,65 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       }
     }
 
+    function playCelebrateSound(perfect = true) {
+      if (perfect) {
+        playBeep(523.25, 0.11, "triangle", 0);
+        playBeep(659.25, 0.11, "triangle", 0.09);
+        playBeep(783.99, 0.11, "triangle", 0.18);
+        playBeep(1046.50, 0.28, "triangle", 0.27);
+      } else {
+        playBeep(587.33, 0.10, "triangle", 0);
+        playBeep(783.99, 0.22, "triangle", 0.10);
+      }
+    }
+
+    function launchConfetti(count = 90) {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#10b981", "#38bdf8", "#f59e0b", "#6366f1", "#f43f5e", "#fde047"];
+      const parts = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 80,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 3.2 + Math.random() * 4.2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1
+      }));
+      let frame = 0;
+      function draw() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.09;
+          p.rot += p.vrot;
+          if (frame > 75) p.alpha = Math.max(0, p.alpha - 0.025);
+          if (p.alpha > 0 && p.y < canvas.height + 30) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        });
+        if (alive) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
+
     function submitCluster(timedOut = false) {
       const deck = getActiveDeck();
       const prog = getDeckProg(deck.id);
@@ -2250,6 +2393,18 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       prog.submitted[c.id] = true;
       updateStreak(true);
       saveStore();
+
+      let cCorrect = 0;
+      c.questions.forEach(q => { if (prog.ans[q.num] === q.ans) cCorrect++; });
+      const ratio = c.questions.length ? cCorrect / c.questions.length : 0;
+      if (ratio >= 1) {
+        playCelebrateSound(true);
+        launchConfetti(110);
+      } else if (ratio >= 0.6) {
+        playCelebrateSound(false);
+        launchConfetti(55);
+      }
+
       renderAll(false);
     }
 
@@ -2361,7 +2516,57 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
         html += `<button class="cta-btn" onclick="submitCluster()">✓ Chấm điểm &amp; Xem giải thích cụm này (${count}/${c.questions.length} câu)</button>`;
       } else {
         const tipsHtml = c.questions.map(q => `<div class="tip-item"><b>Q${q.num} (Đáp án ${letters[q.ans]}):</b> ${q.tip}</div>`).join("");
+        const st = getClusterStat(deck.id, c.id);
+        let cCorrect = 0;
+        c.questions.forEach(q => { if (prog.ans[q.num] === q.ans) cCorrect++; });
+        const cTotal = c.questions.length;
+        const pctCluster = cTotal ? Math.round((cCorrect / cTotal) * 100) : 0;
+        const doneClustersCount = deck.clusters.filter(cl => !!prog.submitted[cl.id]).length;
+        const deckPct = Math.round((doneClustersCount / deck.clusters.length) * 100);
+
+        let celClass = "", celIcon = "🏆", celTitle = "", celSub = "";
+        if (cCorrect === cTotal && (st.rewinds || 0) === 0 && (st.transPre || 0) === 0) {
+          celIcon = "🏆";
+          celTitle = `PERFECT B2+! (${cCorrect}/${cTotal} câu • 0 lần tua)`;
+          celSub = st.examDone
+            ? "Đỉnh cao! Bạn vượt qua bài này 100% dưới áp lực Thi Thật — giữ phong độ này là dư sức 420+ Listening!"
+            : "Quá đỉnh! Nghe 1 lượt ăn trọn 100% không cần tua hay dịch trước. Thử bật 🎯 Thi Thật cho cụm tiếp theo nhé!";
+        } else if (cCorrect === cTotal) {
+          celIcon = "🌟";
+          celTitle = `XUẤT SẮC! Đúng trọn ${cCorrect}/${cTotal} câu`;
+          celSub = `Bạn đã bắt chuẩn hết đáp án! Cụm sau thử giảm số lần tua (hiện tại ${st.rewinds || 0} lần) để ép phản xạ phòng thi nhé.`;
+        } else if (pctCluster >= 60) {
+          celClass = "mid";
+          celIcon = "🔥";
+          celTitle = `KHÁ TỐT! Đạt ${cCorrect}/${cTotal} câu (${pctCluster}%)`;
+          celSub = "Chỉ sẩy 1 câu bẫy nhỏ thôi! Xem ngay đoạn gạch chân màu bên dưới để khóa chặt câu vừa sai.";
+        } else {
+          celClass = "low";
+          celIcon = "💪";
+          celTitle = `HOÀN THÀNH CỤM (${cCorrect}/${cTotal} câu)`;
+          celSub = "Đừng nản! Hãy bấm 🖍️ Đáp án / Gạch chân & 🇻🇳 Dịch nghĩa nghe lại 1 lượt để não nạp từ khóa Paraphrase.";
+        }
+
+        const evalTag = (st.rewinds || 0) === 0 && (st.transPre || 0) === 0 ? "💎 Chuẩn 1 lượt" : `↺ Tua ${st.rewinds || 0} lần`;
+
         html += `
+          <div class="celebrate-card ${celClass}">
+            <div class="cel-top">
+              <div class="cel-icon">${celIcon}</div>
+              <div>
+                <div class="cel-title">${celTitle}</div>
+                <div class="cel-sub">${celSub}</div>
+              </div>
+            </div>
+            <div class="cel-stats">
+              <div class="cel-stat-box">Điểm cụm<b>${cCorrect}/${cTotal} (${pctCluster}%)</b></div>
+              <div class="cel-stat-box">Thời gian<b>${st.timeSec || 0}s</b></div>
+              <div class="cel-stat-box">Kỷ luật nghe<b>${evalTag}</b></div>
+              <div class="cel-stat-box">Tiến độ EP<b>${doneClustersCount}/${deck.clusters.length} cụm</b></div>
+            </div>
+            <div class="prog-track" style="margin-top:10px;"><div class="prog-fill" style="width:${deckPct}%"></div></div>
+          </div>
+
           <div class="review-box">
             <h3>🖍️ Transcript &amp; Giải thích chi tiết</h3>
             <div style="font-size:14.5px;">${c.en}</div>
@@ -2397,6 +2602,23 @@ Tách chuẩn từng cụm theo mẫu "Questions XX-YY refer to the following...
       const d = store.decks.find(x => x.id === deckId);
       return d && d.clusters[idx] ? (d.clusters[idx].t.listen || 0) : 0;
     }
+
+    // Smart auto-hide header on scroll down, reveal on scroll up
+    (function initSmartHeader() {
+      const hdr = document.getElementById("mainHeader");
+      let lastY = window.scrollY || 0;
+      window.addEventListener("scroll", function () {
+        const y = window.scrollY || 0;
+        if (y <= 60) {
+          hdr.classList.remove("nav-hidden");
+        } else if (y - lastY > 8 && y > 110) {
+          hdr.classList.add("nav-hidden");
+        } else if (lastY - y > 5) {
+          hdr.classList.remove("nav-hidden");
+        }
+        lastY = y;
+      }, { passive: true });
+    })();
 
     setPlayerSize(store.playerSize || "lg");
     updateStreak(false);
