@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#f6f1e6" id="themeColorMeta" />
-  <title>TOEIC Của Win • Listening+</title>
+  <title>TOEIC Listening</title>
   <style>
     :root {
       --bg: #f6f1e6;
@@ -2094,16 +2094,22 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
         <label for="newUrl">1. Link YouTube (tự lấy ID &amp; tên video)</label>
         <div style="display:flex;gap:8px;align-items:flex-start;">
           <input id="newUrl" type="url" placeholder="https://www.youtube.com/watch?v=... hoặc youtu.be/..."
-                 style="flex:1;margin-bottom:10px;" oninput="onYouTubeUrlInput()" />
+                 style="flex:1;margin-bottom:10px;" oninput="clearAutoFields();onYouTubeUrlInput()" />
           <button type="button" class="btn-sm btn-primary" onclick="autoFillFromYouTube(false)" style="margin-top:4px;height:41px;white-space:nowrap;">Lấy tên</button>
         </div>
 
         <label for="newTitle">Tên bộ đề (tự điền, có thể sửa)</label>
         <input id="newTitle" type="text" placeholder="Tự động điền từ YouTube hoặc JSON..." />
 
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+          <div><label for="newYear">Năm</label><input id="newYear" type="number" inputmode="numeric" min="2000" max="2099" placeholder="VD: 2024" style="width:100%" oninput="this.dataset.auto=''" /></div>
+          <div><label for="newEp">EP số</label><input id="newEp" type="number" inputmode="numeric" min="1" max="998" placeholder="VD: 7" style="width:100%" oninput="this.dataset.auto=''" /></div>
+          <div><label for="newPart">Part</label><select id="newPart" style="width:100%;height:41px;margin-bottom:10px;border-radius:10px;border:1px solid var(--border);background:var(--card-2);color:var(--text);font:inherit;padding:0 8px" onchange="this.dataset.auto=''"><option value="">Tự nhận</option><option value="1">Part 1</option><option value="2">Part 2</option><option value="3">Part 3</option><option value="4">Part 4</option><option value="5">Part 5</option><option value="6">Part 6</option><option value="7">Part 7</option></select></div>
+        </div>
+
         <label for="newJsonFile">2. Chọn file JSON hoặc dán nội dung JSON</label>
         <input id="newJsonFile" class="file-input" type="file" accept=".json,application/json" onchange="handleJsonFilePick(this)" />
-        <textarea id="newJsonImport" rows="6" placeholder="Dán JSON bộ đề, mảng bộ đề hoặc file sao lưu tại đây..."></textarea>
+        <textarea id="newJsonImport" rows="6" oninput="autoFillFromJson()" placeholder="Dán JSON bộ đề, mảng bộ đề hoặc file sao lưu tại đây..."></textarea>
 
         <div id="addImportStatus" style="font-size:12.5px;color:var(--blue);margin:-4px 0 10px;min-height:18px;"></div>
 
@@ -2477,14 +2483,15 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
 
       const epMatch = text.match(/ep[\s._-]*(\d+)/i);
       const testMatch = !epMatch ? text.match(/\btest[\s._-]*(\d+)\b/i) : null;
-      const ep = epMatch ? Number(epMatch[1]) : (testMatch ? Number(testMatch[1]) : 999);
-      const epKind = epMatch ? "ep" : (testMatch ? "test" : "other");
+      const ownEp = Number(deck.ep) || 0;
+      const ep = ownEp || (epMatch ? Number(epMatch[1]) : (testMatch ? Number(testMatch[1]) : 999));
+      const epKind = testMatch ? "test" : (ownEp || epMatch ? "ep" : "other");
       const epKey = epKind === "other" ? "other" : `${epKind}_${ep}`;
       const epLabel = epKind === "ep" ? `EP ${ep}` : (epKind === "test" ? `Test ${ep}` : "Khác");
 
       const partMatch = text.match(/p(?:art)?[\s._-]*([1-7])\b/i);
       const firstQ = deck.clusters?.[0]?.questions?.[0]?.num ?? 9999;
-      let partNum = partMatch ? Number(partMatch[1]) : 99;
+      let partNum = Number(deck.partNum) || (partMatch ? Number(partMatch[1]) : 99);
       if (partNum === 99) {
         if (firstQ >= 7 && firstQ <= 31) partNum = 2;
         else if (firstQ >= 32 && firstQ <= 70) partNum = 3;
@@ -3739,19 +3746,7 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
               <div class="prog-fill" style="width:${sg.pct}%"></div>
             </div>
           </div>`
-        : `<div class="full-garden-scene">
-            ${renderFullGardenSvg({ stageIdx: sg.idx, watersTotal: st.g.watersTotal, canWater: st.canWater, epItems, showYearInBeds })}
-            <div class="garden-scene-cap">
-              <span><b>${sg.icon} ${escHtml(sg.name)}</b> • ${st.g.watersTotal} lần tưới${sg.nextMin !== null ? ` (còn ${sg.nextMin - st.g.watersTotal} lên cấp)` : " (cấp tối đa)"}</span>
-              <span style="font-size:11.5px;color:var(--muted);">Bấm vào luống EP để mở học</span>
-            </div>
-          </div>
-          <div class="garden-kpis">
-            <div class="g-kpi"><div class="lbl">Cây chính</div><div class="val ok">${st.g.watersTotal} lần</div></div>
-            <div class="g-kpi"><div class="lbl">Part xong</div><div class="val">${doneParts}/${totalParts}</div></div>
-            <div class="g-kpi"><div class="lbl">EP xong</div><div class="val">${doneEps}/${totalEps}</div></div>
-            <div class="g-kpi"><div class="lbl">Chuỗi ngày</div><div class="val ok">${c} ngày</div></div>
-          </div>`;
+        : gardenHouseHtml();
 
       const treeProgressHtml = visibleHierarchy.map(yr => `
         <div class="garden-yr-block">
@@ -5023,6 +5018,42 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
       `).join("");
     }
 
+    // Chỉ ghi vào ô còn trống hoặc ô do máy tự điền, không đè lên chữ bạn đã sửa
+    function setAutoField(id, val) {
+      const el = document.getElementById(id);
+      if (!el || val === undefined || val === null || val === "") return;
+      if (el.value && el.dataset.auto !== "1") return;
+      el.value = val; el.dataset.auto = "1";
+    }
+    function clearAutoFields() {
+      ["newTitle", "newYear", "newEp", "newPart"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el.dataset.auto === "1") { el.value = ""; el.dataset.auto = ""; }
+      });
+    }
+    function fillMetaFromText(text) {
+      const y = text.match(/(?<!\d)20[0-3]\d(?!\d)/);
+      const e = text.match(/(?<![a-z])(?:ep|episode|test)[\s._#-]*(\d{1,3})(?!\d)/i);
+      const p = text.match(/(?<![a-z])(?:part|phần|p)[\s._#-]*([1-7])(?!\d)/i);
+      setAutoField("newYear", y && y[0]);
+      setAutoField("newEp", e && Number(e[1]));
+      setAutoField("newPart", p && p[1]);
+    }
+    function autoFillFromJson() {
+      let x;
+      try { x = JSON.parse(document.getElementById("newJsonImport").value); } catch (e) { return; }
+      const list = x && (x.customDecks || (Array.isArray(x) ? x : [x]));
+      if (!list || list.length !== 1 || !list[0] || !list[0].clusters) return;
+      const d = list[0], vid = d.youtubeId || d.videoId;
+      setAutoField("newTitle", d.title);
+      if (vid && !document.getElementById("newUrl").value.trim()) document.getElementById("newUrl").value = `https://www.youtube.com/watch?v=${vid}`;
+      setAutoField("newYear", d.year);
+      setAutoField("newEp", d.ep);
+      fillMetaFromText(`${d.title || ""} ${d.id || ""} ${d.part || ""}`);
+      const m = detectDeckMeta(d);
+      if (m.partNum <= 7) setAutoField("newPart", m.partNum);
+    }
+
     let ytLookupTimer = null;
     function onYouTubeUrlInput() {
       clearTimeout(ytLookupTimer);
@@ -5044,12 +5075,11 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
         if (!res.ok) throw new Error("oEmbed fail");
         const data = await res.json();
         const titleInput = document.getElementById("newTitle");
-        if (data.title && (!silent || !titleInput.value.trim())) {
-          titleInput.value = data.title;
-        }
+        setAutoField("newTitle", data.title);
+        fillMetaFromText(data.title || "");
         const meta = detectDeckMeta({ title: data.title || "" });
         if (statusEl) {
-          statusEl.textContent = `Đã nhận video: ${meta.year ? meta.year + " • " : ""}EP ${meta.ep === 999 ? "?" : meta.ep} • ${meta.partCode} (ID: ${vid})`;
+          statusEl.textContent = `Đã nhận video (ID: ${vid}). Kiểm tra lại Năm, EP, Part bên dưới.`;
         }
       } catch (e) {
         if (statusEl) statusEl.textContent = `Đã lấy ID: ${vid}. Không tự tải được tên từ YouTube — sẽ ưu tiên title trong JSON.`;
@@ -5066,21 +5096,14 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
         const parsed = JSON.parse(text);
         const count = Array.isArray(parsed.customDecks) ? parsed.customDecks.length : (Array.isArray(parsed) ? parsed.length : 1);
         const first = Array.isArray(parsed.customDecks) ? parsed.customDecks[0] : (Array.isArray(parsed) ? parsed[0] : parsed);
-        if (count === 1 && first) {
-          if (!document.getElementById("newTitle").value.trim() && first.title) {
-            document.getElementById("newTitle").value = first.title;
-          }
-          if (!document.getElementById("newUrl").value.trim() && (first.youtubeId || first.videoId)) {
-            document.getElementById("newUrl").value = `https://www.youtube.com/watch?v=${first.youtubeId || first.videoId}`;
-          }
-        }
+        autoFillFromJson();
         if (statusEl) statusEl.textContent = `Đã đọc ${file.name} (${count} bộ đề). Bấm "Nhập & Sắp xếp".`;
       } catch (e) {
         if (statusEl) statusEl.textContent = `File JSON lỗi cú pháp: ${e.message}`;
       }
     }
 
-    function normalizeImportedDeck(raw, ytIdOverride, titleOverride) {
+    function normalizeImportedDeck(raw, ytIdOverride, titleOverride, own = {}) {
       const videoId = ytIdOverride || raw.videoId || raw.youtubeId || "";
       const rawQViMap = raw.qVi || raw.Q_VI || {};
       const clusters = (raw.clusters || []).map((cl, idx) => {
@@ -5142,7 +5165,8 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
         };
       });
 
-      const meta = detectDeckMeta({ id: raw.id, year: raw.year, title: titleOverride || raw.title, part: raw.part, clusters });
+      const ownEp = own.ep || Number(raw.ep) || 0, ownPart = own.part || Number(raw.partNum) || 0;
+      const meta = detectDeckMeta({ id: raw.id, year: own.year || raw.year, ep: ownEp, partNum: ownPart, title: titleOverride || raw.title, part: raw.part, clusters });
       const finalTitle = titleOverride || raw.title || `${meta.year ? meta.year + " • " : ""}EP ${meta.ep === 999 ? "?" : meta.ep} • Part ${meta.partNum}`;
       const finalId = raw.id || `deck_${meta.year || "x"}_${meta.ep}_${meta.partCode.toLowerCase()}_${videoId || Date.now()}`;
 
@@ -5156,7 +5180,10 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
         });
       });
 
-      return meta.year ? { id: finalId, year: meta.year, title: finalTitle, part: meta.partCode, videoId, clusters } : { id: finalId, title: finalTitle, part: meta.partCode, videoId, clusters };
+      const extra = {};
+      if (ownEp) extra.ep = ownEp;
+      if (ownPart) extra.partNum = ownPart;
+      return meta.year ? { ...extra, id: finalId, year: meta.year, title: finalTitle, part: meta.partCode, videoId, clusters } : { ...extra, id: finalId, title: finalTitle, part: meta.partCode, videoId, clusters };
     }
 
     function mergeDeckPreservingId(existing, incoming) {
@@ -5164,6 +5191,8 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
       const merged = { ...incoming, id: keepId };
       if (!merged.videoId) merged.videoId = existing.videoId;
       if (!merged.year && existing.year) merged.year = existing.year;
+      if (!merged.ep && existing.ep) merged.ep = existing.ep;
+      if (!merged.partNum && existing.partNum) merged.partNum = existing.partNum;
       if (!store.qVi[keepId]) store.qVi[keepId] = {};
       merged.clusters.forEach((cl, ci) => {
         const oldCl = existing.clusters[ci];
@@ -5241,7 +5270,8 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
         const deck = normalizeImportedDeck(
           raw,
           validRaw.length === 1 ? ytIdOverride : null,
-          validRaw.length === 1 ? titleOverride : ""
+          validRaw.length === 1 ? titleOverride : "",
+          validRaw.length === 1 ? { year: Number(document.getElementById("newYear").value) || 0, ep: Number(document.getElementById("newEp").value) || 0, part: Number(document.getElementById("newPart").value) || 0 } : {}
         );
         if (!deck.videoId) return;
         const existIdx = store.decks.findIndex(d => d.id === deck.id || (d.videoId === deck.videoId && detectDeckMeta(d).partCode === deck.part));
@@ -5267,7 +5297,7 @@ body.sk-sunset{--sky-top:#f6b98f;--sky-bottom:#fde9bd;--hill-1:#c7bd80;--hill-2:
       saveStore();
 
       document.getElementById("newUrl").value = "";
-      document.getElementById("newTitle").value = "";
+      ["newTitle", "newYear", "newEp", "newPart"].forEach(id => { const el = document.getElementById(id); el.value = ""; el.dataset.auto = ""; });
       document.getElementById("newJsonImport").value = "";
       const fileInp = document.getElementById("newJsonFile");
       if (fileInp) fileInp.value = "";
